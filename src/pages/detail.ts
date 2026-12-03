@@ -58,6 +58,12 @@ function esc(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+function fmtMd(s: string): string {
+  return esc(s)
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>');
+}
+
 function metaCard(tool: Tool): string {
   const chips: string[] = [];
   if (tool.catLabel) chips.push(`<a href="./index.html" class="pill">${esc(tool.catLabel)}</a>`);
@@ -194,9 +200,9 @@ function poster(tool: Tool): string {
               <code style="font-size:11px;background:rgba(56,189,248,.12);color:#7dd3fc;padding:2px 7px;border-radius:6px;border:1px solid rgba(56,189,248,.25)">${esc(gs.ui)}</code>
             </div>
             <b style="display:block;color:#f8fafc;font-size:14.5px;margin-bottom:6px">${esc(gs.title.replace(/^Step \d+:\s*/i, ''))}</b>
-            <p style="margin:0 0 10px;color:#cbd5e1;font-size:13px;line-height:1.5">${esc(gs.guide)}</p>
+            <p style="margin:0 0 10px;color:#cbd5e1;font-size:13px;line-height:1.5">${fmtMd(gs.guide)}</p>
             <div style="font-size:12px;color:#6ee7b7;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.25);padding:6px 9px;border-radius:7px">
-              <b>✓ Expected result:</b> ${esc(gs.result)}
+              <b>✓ Expected result:</b> ${fmtMd(gs.result)}
             </div>
           </div>
         `).join('')}
@@ -209,8 +215,8 @@ function poster(tool: Tool): string {
             <div style="display:flex;flex-direction:column;gap:8px">
               ${tool.guideControls.map((c) => `
                 <div style="font-size:12.5px;line-height:1.45;padding-bottom:8px;border-bottom:1px dashed rgba(148,163,184,.15)">
-                  <code style="color:#2dd4bf;font-weight:700">${esc(c.name)}</code>
-                  <div style="color:#94a3b8;margin-top:2px">${esc(c.desc)}</div>
+                  <code style="color:#2dd4bf;font-weight:700">${esc(c.name.replace(/`/g, ''))}</code>
+                  <div style="color:#94a3b8;margin-top:2px">${fmtMd(c.desc)}</div>
                 </div>
               `).join('')}
             </div>
@@ -220,9 +226,9 @@ function poster(tool: Tool): string {
           <div style="background:#060a12;border:1px solid #1e293b;border-radius:10px;padding:14px">
             <h3 style="margin:0 0 10px;font-size:14px;color:#fbbf24;text-transform:uppercase;letter-spacing:.04em">💡 Pro Tips &amp; Real-World Workflows</h3>
             <ul style="margin:0;padding-left:18px;color:#cbd5e1;font-size:12.5px;line-height:1.55;display:flex;flex-direction:column;gap:8px">
-              ${tool.guideProTips.map((tip) => `<li>${esc(tip)}</li>`).join('')}
+              ${tool.guideProTips.map((tip) => `<li>${fmtMd(tip)}</li>`).join('')}
             </ul>
-            ${tool.guideSpecs ? `<div style="margin-top:12px;padding-top:10px;border-top:1px solid #1e293b;font-size:11.5px;color:#94a3b8;font-family:ui-monospace,Consolas,monospace">${esc(tool.guideSpecs)}</div>` : ''}
+            ${tool.guideSpecs ? `<div style="margin-top:12px;padding-top:10px;border-top:1px solid #1e293b;font-size:11.5px;color:#94a3b8;font-family:ui-monospace,Consolas,monospace">${fmtMd(tool.guideSpecs)}</div>` : ''}
           </div>
         ` : ''}
       </div>

@@ -13,6 +13,7 @@
 
   var UNLOCK_KEY = 'nl-member-v1';
   var VISITS_KEY = 'nl-visits-v1';
+  var DISMISSED_KEY = 'nl-dismissed-v1';
   var BOT_RE =
     /headlesschrome|googlebot|bingbot|slurp|duckduckbot|baiduspider|yandexbot|exasearchbot|claudebot|gptbot|oai-searchbot|perplexitybot|epochal|reflectionbot|ahrefsbot|semrushbot|facebookexternalhit|twitterbot|slackbot|discordbot|whatsapp|linkedinbot|applebot|navhome-verify/i;
   var isBotOrWebdriver = Boolean(navigator.webdriver) || BOT_RE.test(navigator.userAgent || '');
@@ -22,6 +23,10 @@
   var forcePreview = params.get('signup') === '1';
   var pathname = (location.pathname || '').toLowerCase();
   var isExemptPage = /(?:^|\/)(status|agents)(?:\.html)?$/.test(pathname);
+  var isHubOrDetail =
+    pathname === '/tools' ||
+    pathname === '/tools/' ||
+    /(?:^|\/)(index|detail)\.html$/.test(pathname);
   var apiUrl = isLiveHost
     ? '/tools/subscribe'
     : pathname.indexOf('/tools') === 0
@@ -31,6 +36,14 @@
   function isUnlocked() {
     try {
       return localStorage.getItem(UNLOCK_KEY) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  function isDismissed() {
+    try {
+      return sessionStorage.getItem(DISMISSED_KEY) === '1';
     } catch {
       return false;
     }
@@ -82,12 +95,13 @@
       '.nl-m-box h3{margin:6px 0 8px;font-size:22px;line-height:1.2;color:#eef2fa}' +
       '.nl-m-sub{margin:0 0 18px;font-size:14.5px;color:#9aa4bd;line-height:1.5}' +
       '.nl-m-stack{display:flex;flex-direction:column;gap:12px}' +
+      '.nl-m-skip{background:none;border:0;color:#9aa4bd;font-size:12.5px;font-family:inherit;cursor:pointer;padding:6px 4px;margin-top:2px;text-align:center;text-decoration:underline;text-underline-offset:3px}' +
+      '.nl-m-skip:hover{color:#eef2fa}' +
       '.nl-m-foot{margin-top:14px;padding-top:12px;border-top:1px solid rgba(148,163,184,.18);font-size:11.5px;color:#9aa4bd;line-height:1.5}';
     document.head.appendChild(st);
   }
 
   var geoFetched = false;
-  var requiredMode = false;
   var modalBg = null;
   var modalClose = null;
   var navBtn = null;
@@ -119,21 +133,25 @@
       navBtn.classList.add('is-member');
     }
     if (inlineWrap) inlineWrap.style.display = 'none';
-    closeModal(true);
+    closeModal(false);
   }
 
-  function openModal(isRequired) {
+  function openModal() {
     ensureModal();
     if (!modalBg) return;
-    requiredMode = Boolean(isRequired);
-    if (modalClose) modalClose.style.display = requiredMode ? 'none' : '';
+    if (modalClose) modalClose.style.display = '';
     modalBg.classList.add('open');
     document.body.style.overflow = 'hidden';
     fetchGeoLazy();
   }
 
-  function closeModal(force) {
-    if (!modalBg || (requiredMode && !force)) return;
+  function closeModal(rememberDismiss) {
+    if (!modalBg) return;
+    if (rememberDismiss && !isBotOrWebdriver) {
+      try {
+        sessionStorage.setItem(DISMISSED_KEY, '1');
+      } catch {}
+    }
     modalBg.classList.remove('open');
     document.body.style.overflow = '';
   }
@@ -243,6 +261,7 @@
       '        <span>Send me NavigatorsLab tool releases, product updates &amp; founder notes (unsubscribe anytime)</span>' +
       '      </label>' +
       '      <button type="submit" class="nl-go-btn" style="width:100%;margin-top:4px">Unlock Free Access →</button>' +
+      '      <button type="button" class="nl-m-skip" id="nlToolsModalSkip">Not now — continue to tools</button>' +
       '    </div>' +
       '    <div class="nl-msg" id="nlToolsModalMsg" role="status" aria-live="polite"></div>' +
       '  </form>' +
@@ -250,9 +269,11 @@
       '</div>';
     document.body.appendChild(modalBg);
     modalClose = document.getElementById('nlToolsModalClose');
-    if (modalClose) modalClose.addEventListener('click', function () { closeModal(false); });
+    var modalSkip = document.getElementById('nlToolsModalSkip');
+    if (modalClose) modalClose.addEventListener('click', function () { closeModal(true); });
+    if (modalSkip) modalSkip.addEventListener('click', function () { closeModal(true); });
     modalBg.addEventListener('click', function (e) {
-      if (e.target === modalBg) closeModal(false);
+      if (e.target === modalBg) closeModal(true);
     });
     wireForm(document.getElementById('nlToolsModalForm'), document.getElementById('nlToolsModalMsg'), 'navigatorslab-tools');
   }
@@ -276,7 +297,7 @@
           location.href = 'https://navigatorslab.com/tools/?signup=1';
           return;
         }
-        openModal(false);
+        openModal();
       });
     }
     if (navIn) {
@@ -325,11 +346,11 @@
     mountInlineCard();
 
     if (forcePreview && !isUnlocked()) {
-      openModal(false);
+      openModal();
       return;
     }
 
-    if (!isLiveHost || isBotOrWebdriver || isExemptPage || isUnlocked()) return;
+    if (!isLiveHost || isBotOrWebdriver || isExemptPage || isUnlocked() || isDismissed()) return;
 
     var visits = [];
     try {
@@ -346,16 +367,16 @@
         sessionStorage.setItem(VISITS_KEY, JSON.stringify(visits.slice(-20)));
       } catch {}
     }
-    if (visits.length >= 2) {
-      openModal(true);
+    if (isHubOrDetail && visits.length >= 2) {
+      openModal();
       return;
     }
 
     var interacted = false;
-    var elapsed20 = false;
+    var elapsed = false;
     function maybeTrigger() {
-      if (!isUnlocked() && interacted && elapsed20 && (!modalBg || !modalBg.classList.contains('open'))) {
-        openModal(true);
+      if (!isUnlocked() && !isDismissed() && interacted && elapsed && (!modalBg || !modalBg.classList.contains('open'))) {
+        openModal();
       }
     }
     window.addEventListener('scroll', function () {
@@ -369,7 +390,7 @@
       maybeTrigger();
     }, { passive: true });
     document.addEventListener('click', function (ev) {
-      if (isUnlocked()) return;
+      if (isUnlocked() || isDismissed()) return;
       var el = ev.target && ev.target.closest ? ev.target.closest('button, a') : null;
       if (!el) return;
       var txt = (el.textContent || '').toLowerCase();
@@ -382,17 +403,19 @@
         /\b(download|export|save pdf|save zip|save clean)\b/.test(txt);
       if (isExport) {
         setTimeout(function () {
-          if (!isUnlocked() && (!modalBg || !modalBg.classList.contains('open'))) openModal(true);
+          if (!isUnlocked() && !isDismissed() && (!modalBg || !modalBg.classList.contains('open'))) openModal();
         }, 1500);
       }
     });
     setTimeout(function () {
-      elapsed20 = true;
+      elapsed = true;
       maybeTrigger();
-    }, 20000);
-    setTimeout(function () {
-      if (!isUnlocked() && (!modalBg || !modalBg.classList.contains('open'))) openModal(true);
-    }, 35000);
+    }, isHubOrDetail ? 20000 : 25000);
+    if (isHubOrDetail) {
+      setTimeout(function () {
+        if (!isUnlocked() && !isDismissed() && (!modalBg || !modalBg.classList.contains('open'))) openModal();
+      }, 35000);
+    }
   }
 
   if (document.readyState === 'loading') {
