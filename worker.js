@@ -222,7 +222,12 @@ export default {
     }
 
     /* ---- Member Pass same-origin subscriber endpoint (shared STORE_KV) ---- */
-    if (url.pathname === '/tools/subscribe' || url.pathname === '/tools/subscribe/') {
+    if (
+      url.pathname === '/tools/subscribe' ||
+      url.pathname === '/tools/subscribe/' ||
+      url.pathname === '/subscribe' ||
+      url.pathname === '/subscribe/'
+    ) {
       const subRes = await handleSubscribe(request, env);
       const h = new Headers(subRes.headers);
       for (const [k, v] of Object.entries(HEADERS)) h.set(k, v);

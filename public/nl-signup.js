@@ -22,7 +22,11 @@
   var forcePreview = params.get('signup') === '1';
   var pathname = (location.pathname || '').toLowerCase();
   var isExemptPage = /(?:^|\/)(status|agents)(?:\.html)?$/.test(pathname);
-  var apiUrl = pathname.indexOf('/tools') === 0 ? '/tools/subscribe' : './subscribe';
+  var apiUrl = isLiveHost
+    ? '/tools/subscribe'
+    : pathname.indexOf('/tools') === 0
+      ? '/tools/subscribe'
+      : './subscribe';
 
   function isUnlocked() {
     try {
@@ -71,7 +75,8 @@
       '.nl-m-box{position:relative;width:100%;max-width:480px;border-radius:20px;border:1px solid rgba(94,234,212,.4);' +
       'background:linear-gradient(160deg,#0f172a,#080d18);padding:28px 26px 24px;box-shadow:0 28px 80px rgba(0,0,0,.72);' +
       'color:#eef2fa;font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;box-sizing:border-box}' +
-      '.nl-m-close{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:999px;' +
+      '.nl-m-close{position:absolute;top:14px;right:14px;width:32px;height:32px;padding:0;display:inline-flex;' +
+      'align-items:center;justify-content:center;border-radius:999px;' +
       'border:1px solid rgba(148,163,184,.25);background:rgba(148,163,184,.08);color:#9aa4bd;font-size:18px;line-height:1;cursor:pointer}' +
       '.nl-m-close:hover{color:#eef2fa;border-color:#5eead4}' +
       '.nl-m-box h3{margin:6px 0 8px;font-size:22px;line-height:1.2;color:#eef2fa}' +
