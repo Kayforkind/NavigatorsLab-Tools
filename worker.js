@@ -237,6 +237,20 @@ export default {
     // map pretty paths: /tools/<id> -> /tools/<id>.html (and /tools -> /tools/index.html).
     // assets run with html_handling:none, so this worker owns all URL normalization.
     let assetPath = url.pathname.replace(/\/+$/, ''); // drop trailing slashes
+    if (
+      assetPath === '/contact' ||
+      assetPath === '/about' ||
+      assetPath === '/privacy' ||
+      assetPath === '/terms'
+    ) {
+      return new Response(null, {
+        status: 302,
+        headers: {
+          location: `https://insights.navigatorslab.com${assetPath}`,
+          'cache-control': 'public, max-age=3600',
+        },
+      });
+    }
     if (assetPath === '/tools' || assetPath === '') assetPath = '/tools/index.html';
     else if (assetPath === '/llms.txt') assetPath = '/tools/llms.txt'; // site-root alias for agents
     else if (assetPath === '/llms-full.txt') assetPath = '/tools/llms-full.txt';

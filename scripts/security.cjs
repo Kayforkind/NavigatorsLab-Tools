@@ -172,7 +172,7 @@ const PAGES = fs.readdirSync(path.resolve(__dirname, '..', 'dist')).filter((f) =
         // invoice draft — all device-local by design, audited here by name.
         'textstats-goal', 'sign-nl-sigs', 'invoice-nl-draft', 'invoice-nl-next',
         // Member Pass registration state (written only after user signup or non-webdriver human visit)
-        'nl-member-v1', 'nl-visits-v1', 'nl-dismissed-v1'];
+        'nl-member-v1', 'nl-first-seen-v1', 'nl-visits-v1', 'nl-dismissed-v1'];
       const bad = [...s.ls, ...s.ss].filter((k) => !knownLs.some((w) => k.startsWith(w)));
       if (bad.length || s.cookies) storageFindings.push(`${p}: ${bad.join(',')}${s.cookies ? '+cookies' : ''}`);
     }

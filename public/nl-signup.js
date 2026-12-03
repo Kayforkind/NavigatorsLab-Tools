@@ -1,37 +1,60 @@
-/* NavigatorsLab Tools — Free Member Pass registration widget & metered gate.
+/* NavigatorsLab — Free Member Pass registration widget & hardened 60-second gate.
+ *
+ * Shared across navigatorslab.com/tools/* and navigatorslab.com/pdf-studio/*
+ * (same origin as navigatorslab.com/, sharing localStorage 'nl-member-v1' and
+ * 'nl-first-seen-v1' across the entire root domain).
  *
  * Security & privacy invariants (verified by scripts/security.cjs):
  * - External 'self' script only (satisfies CSP script-src 'self').
  * - Zero network requests on initial page load (geo prefill fetched lazily on
  *   modal open or inline form focus, same-origin /tools/subscribe only).
  * - Zero cookies ever set; localStorage/sessionStorage untouched for crawlers
- *   and automated headless test runners (navigator.webdriver).
+ *   and automated headless test runners (navigator.webdriver) unless explicitly
+ *   invoked with ?signup=1 or ?gate_ms=.
  * - All file processing inside every tool stays 100% local in the browser tab.
  */
 (function () {
   'use strict';
 
   var UNLOCK_KEY = 'nl-member-v1';
-  var VISITS_KEY = 'nl-visits-v1';
-  var DISMISSED_KEY = 'nl-dismissed-v1';
+  var FIRST_SEEN_KEY = 'nl-first-seen-v1';
+  var DEFAULT_GATE_MS = 60000;
   var BOT_RE =
     /headlesschrome|googlebot|bingbot|slurp|duckduckbot|baiduspider|yandexbot|exasearchbot|claudebot|gptbot|oai-searchbot|perplexitybot|epochal|reflectionbot|ahrefsbot|semrushbot|facebookexternalhit|twitterbot|slackbot|discordbot|whatsapp|linkedinbot|applebot|navhome-verify/i;
-  var isBotOrWebdriver = Boolean(navigator.webdriver) || BOT_RE.test(navigator.userAgent || '');
+
   var host = (location.hostname || '').toLowerCase();
   var isLiveHost = host === 'navigatorslab.com' || host === 'www.navigatorslab.com';
   var params = new URLSearchParams(location.search || '');
-  var forcePreview = params.get('signup') === '1';
+  var forceSignup = params.get('signup') === '1';
+  var rawGateMs = params.get('gate_ms');
+  var hasGateOverride = rawGateMs !== null && rawGateMs.trim() !== '' && !isNaN(Number(rawGateMs));
+  var gateAfterMs = hasGateOverride
+    ? Math.max(1000, Math.min(DEFAULT_GATE_MS, Math.round(Number(rawGateMs))))
+    : DEFAULT_GATE_MS;
+  var isBotOrWebdriver =
+    (Boolean(navigator.webdriver) || BOT_RE.test(navigator.userAgent || '')) &&
+    !forceSignup &&
+    !hasGateOverride;
+
   var pathname = (location.pathname || '').toLowerCase();
+  var isPdfStudio = pathname.indexOf('/pdf-studio') === 0;
   var isExemptPage = /(?:^|\/)(status|agents)(?:\.html)?$/.test(pathname);
-  var isHubOrDetail =
-    pathname === '/tools' ||
-    pathname === '/tools/' ||
-    /(?:^|\/)(index|detail)\.html$/.test(pathname);
-  var apiUrl = isLiveHost
-    ? '/tools/subscribe'
-    : pathname.indexOf('/tools') === 0
+  var apiUrl =
+    isLiveHost || isPdfStudio || pathname.indexOf('/tools') === 0
       ? '/tools/subscribe'
       : './subscribe';
+  var sourcePrefix = isPdfStudio ? 'navigatorslab-pdf-studio' : 'navigatorslab-tools';
+
+  var memoryFirstSeen = null;
+  var geoFetched = false;
+  var modalBg = null;
+  var modalClose = null;
+  var modalTitle = null;
+  var modalSub = null;
+  var modalKicker = null;
+  var navBtn = null;
+  var inlineWrap = null;
+  var locked = false;
 
   function isUnlocked() {
     try {
@@ -41,12 +64,23 @@
     }
   }
 
-  function isDismissed() {
+  function readOrInitFirstSeen() {
+    var now = Date.now();
     try {
-      return sessionStorage.getItem(DISMISSED_KEY) === '1';
+      var raw = localStorage.getItem(FIRST_SEEN_KEY);
+      if (raw) {
+        var parsed = parseInt(raw, 10);
+        if (!isNaN(parsed) && parsed > 1700000000000 && parsed <= now + 60000) {
+          memoryFirstSeen = parsed;
+          return parsed;
+        }
+      }
+      localStorage.setItem(FIRST_SEEN_KEY, String(now));
     } catch {
-      return false;
+      // fallback to memory timestamp
     }
+    if (memoryFirstSeen === null) memoryFirstSeen = now;
+    return memoryFirstSeen;
   }
 
   function injectStyles() {
@@ -82,11 +116,11 @@
       '.nl-msg{margin-top:10px;font-size:13px;font-weight:600;min-height:18px}' +
       '.nl-msg.ok{color:#6ee7b7}.nl-msg.err{color:#fca5a5}' +
       '.nl-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}' +
-      '.nl-m-bg{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;' +
-      'background:rgba(4,7,14,.84);backdrop-filter:blur(8px)}' +
+      '.nl-m-bg{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:20px;' +
+      'background:rgba(4,7,14,.90);backdrop-filter:blur(10px)}' +
       '.nl-m-bg.open{display:flex}' +
-      '.nl-m-box{position:relative;width:100%;max-width:480px;border-radius:20px;border:1px solid rgba(94,234,212,.4);' +
-      'background:linear-gradient(160deg,#0f172a,#080d18);padding:28px 26px 24px;box-shadow:0 28px 80px rgba(0,0,0,.72);' +
+      '.nl-m-box{position:relative;width:100%;max-width:480px;max-height:92vh;overflow-y:auto;border-radius:20px;border:1px solid rgba(94,234,212,.45);' +
+      'background:linear-gradient(160deg,#0f172a,#080d18);padding:28px 26px 24px;box-shadow:0 28px 80px rgba(0,0,0,.78);' +
       'color:#eef2fa;font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;box-sizing:border-box}' +
       '.nl-m-close{position:absolute;top:14px;right:14px;width:32px;height:32px;padding:0;display:inline-flex;' +
       'align-items:center;justify-content:center;border-radius:999px;' +
@@ -95,20 +129,12 @@
       '.nl-m-box h3{margin:6px 0 8px;font-size:22px;line-height:1.2;color:#eef2fa}' +
       '.nl-m-sub{margin:0 0 18px;font-size:14.5px;color:#9aa4bd;line-height:1.5}' +
       '.nl-m-stack{display:flex;flex-direction:column;gap:12px}' +
-      '.nl-m-skip{background:none;border:0;color:#9aa4bd;font-size:12.5px;font-family:inherit;cursor:pointer;padding:6px 4px;margin-top:2px;text-align:center;text-decoration:underline;text-underline-offset:3px}' +
-      '.nl-m-skip:hover{color:#eef2fa}' +
       '.nl-m-foot{margin-top:14px;padding-top:12px;border-top:1px solid rgba(148,163,184,.18);font-size:11.5px;color:#9aa4bd;line-height:1.5}';
     document.head.appendChild(st);
   }
 
-  var geoFetched = false;
-  var modalBg = null;
-  var modalClose = null;
-  var navBtn = null;
-  var inlineWrap = null;
-
   function fetchGeoLazy() {
-    if (geoFetched || (!isLiveHost && !forcePreview)) return;
+    if (geoFetched || (!isLiveHost && !forceSignup && !hasGateOverride)) return;
     geoFetched = true;
     fetch(apiUrl, { method: 'GET', cache: 'no-store' })
       .then(function (r) {
@@ -125,6 +151,7 @@
   }
 
   function markUnlocked() {
+    locked = false;
     try {
       localStorage.setItem(UNLOCK_KEY, '1');
     } catch {}
@@ -133,26 +160,52 @@
       navBtn.classList.add('is-member');
     }
     if (inlineWrap) inlineWrap.style.display = 'none';
-    closeModal(false);
+    if (modalBg) {
+      modalBg.classList.remove('open');
+      modalBg.setAttribute('data-gate-mode', 'closed');
+    }
+    document.body.style.overflow = '';
   }
 
-  function openModal() {
+  function applyLockState(isLocked) {
+    if (!modalBg) return;
+    modalBg.setAttribute('data-gate-mode', isLocked ? 'required' : 'voluntary');
+    if (modalClose) {
+      modalClose.style.display = isLocked ? 'none' : '';
+    }
+    if (modalKicker) {
+      modalKicker.textContent = isLocked
+        ? '✦ FREE SUBSCRIPTION REQUIRED'
+        : '✦ NAVIGATORSLAB FREE MEMBER PASS';
+    }
+    if (modalTitle) {
+      modalTitle.textContent = isLocked
+        ? 'Subscribe free to keep using NavigatorsLab'
+        : 'Keep using all NavigatorsLab tools free';
+    }
+    if (modalSub) {
+      modalSub.textContent = isLocked
+        ? 'Your 1-minute preview has ended. Enter your name, email, and location once to unlock permanent, uninterrupted access across navigatorslab.com.'
+        : 'Register once with your name, email, and location to unlock uninterrupted access across navigatorslab.com and get new local-first tool releases.';
+    }
+  }
+
+  function openModal(isLocked) {
     ensureModal();
     if (!modalBg) return;
-    if (modalClose) modalClose.style.display = '';
+    if (!modalBg.isConnected) document.body.appendChild(modalBg);
+    if (isLocked) locked = true;
+    applyLockState(locked);
     modalBg.classList.add('open');
     document.body.style.overflow = 'hidden';
     fetchGeoLazy();
   }
 
-  function closeModal(rememberDismiss) {
+  function closeModalIfAllowed() {
+    if (locked && !isUnlocked()) return;
     if (!modalBg) return;
-    if (rememberDismiss && !isBotOrWebdriver) {
-      try {
-        sessionStorage.setItem(DISMISSED_KEY, '1');
-      } catch {}
-    }
     modalBg.classList.remove('open');
+    modalBg.setAttribute('data-gate-mode', 'closed');
     document.body.style.overflow = '';
   }
 
@@ -222,7 +275,7 @@
             msgEl.className = 'nl-msg ok';
             msgEl.textContent = 'Welcome to NavigatorsLab! Your free member pass is unlocked.';
           }
-          setTimeout(markUnlocked, 500);
+          setTimeout(markUnlocked, 400);
         })
         .catch(function () {
           if (msgEl) {
@@ -237,45 +290,54 @@
   }
 
   function ensureModal() {
-    if (modalBg) return;
-    modalBg = document.createElement('div');
-    modalBg.className = 'nl-m-bg';
-    modalBg.id = 'nlToolsMemberModal';
-    modalBg.setAttribute('role', 'dialog');
-    modalBg.setAttribute('aria-modal', 'true');
-    modalBg.setAttribute('aria-labelledby', 'nlToolsModalTitle');
-    modalBg.innerHTML =
-      '<div class="nl-m-box">' +
-      '  <button type="button" class="nl-m-close" id="nlToolsModalClose" aria-label="Close signup dialog">&times;</button>' +
-      '  <span class="nl-kicker">✦ NAVIGATORSLAB FREE MEMBER PASS</span>' +
-      '  <h3 id="nlToolsModalTitle">Keep using all 24 tools free with a quick registration</h3>' +
-      '  <p class="nl-m-sub">Register once with your name, email, and location to unlock uninterrupted access across navigatorslab.com and get new local-first tool releases.</p>' +
-      '  <form id="nlToolsModalForm" novalidate>' +
-      '    <input type="text" name="company_fax" class="nl-hp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
-      '    <div class="nl-m-stack">' +
-      '      <div class="nl-f"><label for="nlToolModName">Full Name *</label><input id="nlToolModName" name="name" type="text" required minlength="2" maxlength="80" placeholder="Alex Rivera" autocomplete="name"></div>' +
-      '      <div class="nl-f"><label for="nlToolModEmail">Email Address *</label><input id="nlToolModEmail" name="email" type="email" required maxlength="254" placeholder="you@company.com" autocomplete="email"></div>' +
-      '      <div class="nl-f"><label for="nlToolModLoc">City / Country *</label><input id="nlToolModLoc" name="location" type="text" required minlength="2" maxlength="100" placeholder="Austin, TX, US" autocomplete="country-name"></div>' +
-      '      <label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:#cbd5e1;cursor:pointer;margin-top:2px">' +
-      '        <input type="checkbox" name="marketingConsent" checked style="accent-color:#5eead4;margin-top:3px">' +
-      '        <span>Send me NavigatorsLab tool releases, product updates &amp; founder notes (unsubscribe anytime)</span>' +
-      '      </label>' +
-      '      <button type="submit" class="nl-go-btn" style="width:100%;margin-top:4px">Unlock Free Access →</button>' +
-      '      <button type="button" class="nl-m-skip" id="nlToolsModalSkip">Not now — continue to tools</button>' +
-      '    </div>' +
-      '    <div class="nl-msg" id="nlToolsModalMsg" role="status" aria-live="polite"></div>' +
-      '  </form>' +
-      '  <div class="nl-m-foot"><strong>Privacy guarantee:</strong> Files you open in our tools still run 100% locally in your browser tab and are never uploaded. We only save the name, email, and location you submit above. <a href="https://insights.navigatorslab.com/privacy" style="color:#5eead4">Privacy</a> · <a href="https://insights.navigatorslab.com/contact" style="color:#5eead4">Contact</a></div>' +
-      '</div>';
-    document.body.appendChild(modalBg);
-    modalClose = document.getElementById('nlToolsModalClose');
-    var modalSkip = document.getElementById('nlToolsModalSkip');
-    if (modalClose) modalClose.addEventListener('click', function () { closeModal(true); });
-    if (modalSkip) modalSkip.addEventListener('click', function () { closeModal(true); });
-    modalBg.addEventListener('click', function (e) {
-      if (e.target === modalBg) closeModal(true);
-    });
-    wireForm(document.getElementById('nlToolsModalForm'), document.getElementById('nlToolsModalMsg'), 'navigatorslab-tools');
+    if (modalBg && modalBg.isConnected) return;
+    if (!modalBg) {
+      modalBg = document.createElement('div');
+      modalBg.className = 'nl-m-bg';
+      modalBg.id = 'nlToolsMemberModal';
+      modalBg.setAttribute('role', 'dialog');
+      modalBg.setAttribute('aria-modal', 'true');
+      modalBg.setAttribute('aria-labelledby', 'nlToolsModalTitle');
+      modalBg.setAttribute('data-testid', 'nl-member-modal');
+      modalBg.innerHTML =
+        '<div class="nl-m-box">' +
+        '  <button type="button" class="nl-m-close" id="nlToolsModalClose" aria-label="Close signup dialog">&times;</button>' +
+        '  <span class="nl-kicker" id="nlToolsModalKicker">✦ NAVIGATORSLAB FREE MEMBER PASS</span>' +
+        '  <h3 id="nlToolsModalTitle">Keep using all NavigatorsLab tools free</h3>' +
+        '  <p class="nl-m-sub" id="nlToolsModalSub">Register once with your name, email, and location to unlock uninterrupted access across navigatorslab.com and get new local-first tool releases.</p>' +
+        '  <form id="nlToolsModalForm" novalidate>' +
+        '    <input type="text" name="company_fax" class="nl-hp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+        '    <div class="nl-m-stack">' +
+        '      <div class="nl-f"><label for="nlToolModName">Full Name *</label><input id="nlToolModName" name="name" type="text" required minlength="2" maxlength="80" placeholder="Alex Rivera" autocomplete="name"></div>' +
+        '      <div class="nl-f"><label for="nlToolModEmail">Email Address *</label><input id="nlToolModEmail" name="email" type="email" required maxlength="254" placeholder="you@company.com" autocomplete="email"></div>' +
+        '      <div class="nl-f"><label for="nlToolModLoc">City / Country *</label><input id="nlToolModLoc" name="location" type="text" required minlength="2" maxlength="100" placeholder="Austin, TX, US" autocomplete="country-name"></div>' +
+        '      <label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:#cbd5e1;cursor:pointer;margin-top:2px">' +
+        '        <input type="checkbox" name="marketingConsent" checked style="accent-color:#5eead4;margin-top:3px">' +
+        '        <span>Send me NavigatorsLab tool releases, product updates &amp; founder notes (unsubscribe anytime)</span>' +
+        '      </label>' +
+        '      <button type="submit" class="nl-go-btn" style="width:100%;margin-top:4px">Subscribe &amp; Unlock Free Access →</button>' +
+        '    </div>' +
+        '    <div class="nl-msg" id="nlToolsModalMsg" role="status" aria-live="polite"></div>' +
+        '  </form>' +
+        '  <div class="nl-m-foot"><strong>Privacy guarantee:</strong> Files you open in our tools still run 100% locally in your browser tab and are never uploaded. We only save the name, email, and location you submit above. <a href="https://insights.navigatorslab.com/privacy" style="color:#5eead4">Privacy</a> · <a href="https://insights.navigatorslab.com/contact" style="color:#5eead4">Contact</a></div>' +
+        '</div>';
+      document.body.appendChild(modalBg);
+      modalClose = document.getElementById('nlToolsModalClose');
+      modalKicker = document.getElementById('nlToolsModalKicker');
+      modalTitle = document.getElementById('nlToolsModalTitle');
+      modalSub = document.getElementById('nlToolsModalSub');
+      if (modalClose) modalClose.addEventListener('click', closeModalIfAllowed);
+      modalBg.addEventListener('click', function (e) {
+        if (e.target === modalBg) closeModalIfAllowed();
+      });
+      wireForm(
+        document.getElementById('nlToolsModalForm'),
+        document.getElementById('nlToolsModalMsg'),
+        sourcePrefix,
+      );
+    } else {
+      document.body.appendChild(modalBg);
+    }
   }
 
   function mountNavButton() {
@@ -293,11 +355,12 @@
     } else {
       navBtn.textContent = '✦ Free Member Pass';
       navBtn.addEventListener('click', function () {
-        if (!isLiveHost && !forcePreview) {
+        if (!isLiveHost && !forceSignup && !hasGateOverride) {
           location.href = 'https://navigatorslab.com/tools/?signup=1';
           return;
         }
-        openModal();
+        var firstSeen = readOrInitFirstSeen();
+        openModal(Date.now() - firstSeen >= gateAfterMs);
       });
     }
     if (navIn) {
@@ -337,7 +400,11 @@
       '  </form>' +
       '</div>';
     faq.parentNode.insertBefore(inlineWrap, faq);
-    wireForm(document.getElementById('nlToolsInlineForm'), document.getElementById('nlToolsInlineMsg'), 'navigatorslab-tools-inline');
+    wireForm(
+      document.getElementById('nlToolsInlineForm'),
+      document.getElementById('nlToolsInlineMsg'),
+      sourcePrefix + '-inline',
+    );
   }
 
   function init() {
@@ -345,77 +412,46 @@
     mountNavButton();
     mountInlineCard();
 
-    if (forcePreview && !isUnlocked()) {
-      openModal();
+    if ((!isLiveHost && !forceSignup && !hasGateOverride) || isBotOrWebdriver || isExemptPage || isUnlocked()) {
       return;
     }
 
-    if (!isLiveHost || isBotOrWebdriver || isExemptPage || isUnlocked() || isDismissed()) return;
+    var firstSeen = readOrInitFirstSeen();
 
-    var visits = [];
-    try {
-      var raw = sessionStorage.getItem(VISITS_KEY);
-      visits = raw ? JSON.parse(raw) : [];
-      if (!Array.isArray(visits)) visits = [];
-    } catch {
-      visits = [];
-    }
-    var key = location.pathname + (location.search && location.pathname.indexOf('detail') !== -1 ? location.search : '');
-    if (visits.indexOf(key) === -1) {
-      visits.push(key);
-      try {
-        sessionStorage.setItem(VISITS_KEY, JSON.stringify(visits.slice(-20)));
-      } catch {}
-    }
-    if (isHubOrDetail && visits.length >= 2) {
-      openModal();
-      return;
+    document.addEventListener(
+      'keydown',
+      function (ev) {
+        if (ev.key === 'Escape' && modalBg && modalBg.classList.contains('open')) {
+          if (locked && !isUnlocked()) {
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+          } else {
+            closeModalIfAllowed();
+          }
+        }
+      },
+      true,
+    );
+
+    function enforceGate() {
+      if (isUnlocked()) {
+        markUnlocked();
+        return;
+      }
+      if (Date.now() - firstSeen >= gateAfterMs) {
+        openModal(true);
+      }
     }
 
-    var interacted = false;
-    var elapsed = false;
-    function maybeTrigger() {
-      if (!isUnlocked() && !isDismissed() && interacted && elapsed && (!modalBg || !modalBg.classList.contains('open'))) {
-        openModal();
-      }
+    if (forceSignup && Date.now() - firstSeen < gateAfterMs) {
+      openModal(false);
     }
-    window.addEventListener('scroll', function () {
-      if (window.scrollY > 180) {
-        interacted = true;
-        maybeTrigger();
-      }
-    }, { passive: true });
-    window.addEventListener('pointerdown', function () {
-      interacted = true;
-      maybeTrigger();
-    }, { passive: true });
-    document.addEventListener('click', function (ev) {
-      if (isUnlocked() || isDismissed()) return;
-      var el = ev.target && ev.target.closest ? ev.target.closest('button, a') : null;
-      if (!el) return;
-      var txt = (el.textContent || '').toLowerCase();
-      var isExport =
-        el.hasAttribute('download') ||
-        el.id === 'strip' ||
-        el.id === 'rezip' ||
-        el.id === 'dl' ||
-        el.id === 'download' ||
-        /\b(download|export|save pdf|save zip|save clean)\b/.test(txt);
-      if (isExport) {
-        setTimeout(function () {
-          if (!isUnlocked() && !isDismissed() && (!modalBg || !modalBg.classList.contains('open'))) openModal();
-        }, 1500);
-      }
-    });
-    setTimeout(function () {
-      elapsed = true;
-      maybeTrigger();
-    }, isHubOrDetail ? 20000 : 25000);
-    if (isHubOrDetail) {
-      setTimeout(function () {
-        if (!isUnlocked() && !isDismissed() && (!modalBg || !modalBg.classList.contains('open'))) openModal();
-      }, 35000);
-    }
+
+    enforceGate();
+
+    var remaining = Math.max(0, gateAfterMs - (Date.now() - firstSeen));
+    setTimeout(enforceGate, remaining);
+    setInterval(enforceGate, 1000);
   }
 
   if (document.readyState === 'loading') {
