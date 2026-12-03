@@ -20,6 +20,9 @@
     "run_worker_first": true,
     "html_handling": "none"
   },
+  "kv_namespaces": [
+    { "binding": "STORE_KV", "id": "dfa08252e1d94c1ca98985dfb89bc1f7" }
+  ],
   // Route patterns MUST use the trailing-* wildcard form. Exact-path patterns
   // (e.g. "navigatorslab.com/QR-Studio" with no star) demonstrably never fire
   // in this zone — requests bypass the worker and 404 — while wildcard

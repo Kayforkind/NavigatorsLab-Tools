@@ -40,6 +40,133 @@ const RATE = new Map();
 const RATE_LIMIT = 30;            // requests…
 const RATE_WINDOW_MS = 60_000;    // …per minute per IP
 
+const SUB_RATE = new Map();
+const SUB_LIMIT = 10;
+const SUB_WINDOW_MS = 600_000;
+
+function geoFromRequest(request) {
+  const cf = request.cf || {};
+  const city = String(request.headers.get('cf-ipcity') || cf.city || '').trim();
+  const region = String(request.headers.get('cf-region') || cf.region || '').trim();
+  const country = String(request.headers.get('cf-ipcountry') || cf.country || '').trim().toUpperCase();
+  if (!country || country === 'XX' || country === 'T1') return null;
+  const parts = [];
+  if (city) parts.push(city);
+  if (region && region.toLowerCase() !== city.toLowerCase()) parts.push(region);
+  if (parts.length > 0) {
+    parts.push(country);
+    return parts.join(', ');
+  }
+  try {
+    const names = new Intl.DisplayNames(['en'], { type: 'region' });
+    return names.of(country) || country;
+  } catch {
+    return country;
+  }
+}
+
+function cleanText(raw, minLen, maxLen) {
+  if (typeof raw !== 'string') return null;
+  const s = raw.replace(/[\u0000-\u001F<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, maxLen);
+  return s.length >= minLen ? s : null;
+}
+
+function cleanEmail(raw) {
+  if (typeof raw !== 'string') return null;
+  const e = raw.trim().toLowerCase();
+  if (e.length < 6 || e.length > 254 || /\s/.test(e)) return null;
+  const parts = e.split('@');
+  if (parts.length !== 2) return null;
+  const [local, domain] = parts;
+  if (!local || local.length > 64) return null;
+  if (!/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+$/.test(local)) return null;
+  if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(domain)) return null;
+  if (domain.endsWith('.invalid') || domain.endsWith('.test')) return null;
+  return e;
+}
+
+async function handleSubscribe(request, env) {
+  if (request.method === 'GET') {
+    return json({ ok: true, suggestedLocation: geoFromRequest(request) }, 200);
+  }
+  if (request.method !== 'POST') {
+    return json({ error: 'Method not allowed' }, 405);
+  }
+  const origin = request.headers.get('origin');
+  if (origin && !MCP_ALLOWED_ORIGINS.has(origin) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+    return json({ error: 'Origin not allowed' }, 403);
+  }
+  const len = Number(request.headers.get('content-length') || 0);
+  if (len > 16_384) {
+    return json({ error: 'Request body too large' }, 413);
+  }
+  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+  const now = Date.now();
+  const win = SUB_RATE.get(ip);
+  if (!win || now > win.reset) {
+    SUB_RATE.set(ip, { count: 1, reset: now + SUB_WINDOW_MS });
+  } else if (++win.count > SUB_LIMIT) {
+    return json({ error: 'Too many signup attempts — please wait a few minutes.' }, 429);
+  }
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: 'Send JSON: { name, email, location }' }, 400);
+  }
+  if (body && typeof body.company_fax === 'string' && body.company_fax.trim() !== '') {
+    return json({ ok: true, created: false }, 200);
+  }
+  const email = cleanEmail(body && body.email);
+  if (!email) return json({ error: 'Please enter a valid email address.' }, 400);
+  const name = cleanText(body && body.name, 2, 80);
+  if (!name) return json({ error: 'Please enter your name (at least 2 characters).' }, 400);
+  const location = cleanText(body && body.location, 2, 100);
+  if (!location) return json({ error: 'Please enter your city or country.' }, 400);
+  const safeSource = cleanText(body && body.source, 2, 40) || 'navigatorslab-tools';
+  const detectedGeo = geoFromRequest(request) || undefined;
+  const marketingConsent = !(body && body.marketingConsent === false);
+  const kv = env && env.STORE_KV;
+  if (!kv) {
+    return json({ error: 'Subscriber store unavailable.' }, 503);
+  }
+  let store = { subscribers: [] };
+  try {
+    const raw = await kv.get('subscribers.json', 'text');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.subscribers)) store = parsed;
+    }
+  } catch {
+    store = { subscribers: [] };
+  }
+  let created = false;
+  const existing = store.subscribers.find((s) => s && s.email === email);
+  if (existing) {
+    existing.name = name;
+    existing.location = location;
+    if (detectedGeo) existing.detectedGeo = detectedGeo;
+    existing.marketingConsent = marketingConsent;
+    existing.tags = [...new Set([...(existing.tags || []), 'Developer tooling'])];
+    existing.updatedAt = now;
+    if (!existing.source) existing.source = safeSource;
+  } else {
+    created = true;
+    store.subscribers.push({
+      email,
+      name,
+      location,
+      detectedGeo,
+      marketingConsent,
+      tags: ['Developer tooling'],
+      addedAt: now,
+      source: safeSource,
+    });
+  }
+  await kv.put('subscribers.json', JSON.stringify(store));
+  return json({ ok: true, created, total: store.subscribers.length }, 200);
+}
+
 /** Handle one MCP JSON-RPC POST (stateless; GET/SSE unsupported by design). */
 async function handleMcp(request) {
   if (request.method === 'GET') {
@@ -92,6 +219,14 @@ export default {
       const h = new Headers(mcpRes.headers);
       for (const [k, v] of Object.entries(HEADERS)) h.set(k, v);
       return new Response(mcpRes.body, { status: mcpRes.status, statusText: mcpRes.statusText, headers: h });
+    }
+
+    /* ---- Member Pass same-origin subscriber endpoint (shared STORE_KV) ---- */
+    if (url.pathname === '/tools/subscribe' || url.pathname === '/tools/subscribe/') {
+      const subRes = await handleSubscribe(request, env);
+      const h = new Headers(subRes.headers);
+      for (const [k, v] of Object.entries(HEADERS)) h.set(k, v);
+      return new Response(subRes.body, { status: subRes.status, statusText: subRes.statusText, headers: h });
     }
 
     // map pretty paths: /tools/<id> -> /tools/<id>.html (and /tools -> /tools/index.html).
