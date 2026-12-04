@@ -67,7 +67,7 @@ const tools = JSON.parse(fs.readFileSync(path.join(ROOT, 'public', 'tools.json')
   </style></head><body>
     <div class="brand">🧭 NavigatorsLab <b>Tools</b> · free · open source</div>
     <div>
-      <h1>Twenty-three projects that<br /><span>never phone home.</span></h1>
+      <h1>Twenty-four projects that<br /><span>never phone home.</span></h1>
       <p class="sub">Strip GPS · shrink images · clean scans · sign &amp; edit PDFs · organize PDF pages · OCR receipts · QR codes · diff texts · text stats · trim audio · invoices · rename · print prep · reimagine any page — plus PDF Studio, Design Health, Skill Slice, liecatchers, Book Guide MCP, Data Insights and Iron Axe: Legacy — most inside your browser tab, plus an MCP endpoint for AI agents.</p>
       <div class="icons">🛡️🔍🗜️📄✍️🧾🔢🔳📑🔬📊🎧🧮🗂️🖨️📜🩺🔪🕵️📚📡🪓🎨🤖</div>
     </div>

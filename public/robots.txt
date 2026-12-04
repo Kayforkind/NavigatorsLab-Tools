@@ -3,3 +3,4 @@ Allow: /
 
 Sitemap: https://navigatorslab.com/sitemap.xml
 Sitemap: https://navigatorslab.com/tools/sitemap.xml
+Sitemap: https://insights.navigatorslab.com/sitemap.xml
