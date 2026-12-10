@@ -237,16 +237,32 @@ export default {
     // map pretty paths: /tools/<id> -> /tools/<id>.html (and /tools -> /tools/index.html).
     // assets run with html_handling:none, so this worker owns all URL normalization.
     let assetPath = url.pathname.replace(/\/+$/, ''); // drop trailing slashes
+    const lowerPath = assetPath.toLowerCase();
     if (
-      assetPath === '/contact' ||
-      assetPath === '/about' ||
-      assetPath === '/privacy' ||
-      assetPath === '/terms'
+      lowerPath === '/about' ||
+      lowerPath === '/about-us' ||
+      lowerPath === '/aboutus' ||
+      lowerPath === '/about_us'
     ) {
+      return new Response(null, {
+        status: 301,
+        headers: {
+          location: 'https://insights.navigatorslab.com/about',
+          'cache-control': 'public, max-age=3600',
+        },
+      });
+    }
+    if (
+      lowerPath === '/contact' ||
+      lowerPath === '/contact-us' ||
+      lowerPath === '/privacy' ||
+      lowerPath === '/terms'
+    ) {
+      const target = lowerPath === '/contact-us' ? '/contact' : lowerPath;
       return new Response(null, {
         status: 302,
         headers: {
-          location: `https://insights.navigatorslab.com${assetPath}`,
+          location: `https://insights.navigatorslab.com${target}`,
           'cache-control': 'public, max-age=3600',
         },
       });
