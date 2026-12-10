@@ -112,8 +112,19 @@ var nlmVid = document.getElementById("nlmHubVideo");
 document.querySelectorAll(".nlm-jump").forEach(function(btn){
   btn.addEventListener("click", function(){
     if(!nlmVid) return;
-    nlmVid.currentTime = Number(btn.getAttribute("data-seek") || 0);
-    nlmVid.play().catch(function(){});
+    var seekTo = Number(btn.getAttribute("data-seek") || 0);
+    if(nlmVid.readyState >= 1){
+      nlmVid.currentTime = seekTo;
+      nlmVid.play().catch(function(){});
+    } else {
+      var onMeta = function(){
+        nlmVid.removeEventListener("loadedmetadata", onMeta);
+        nlmVid.currentTime = seekTo;
+        nlmVid.play().catch(function(){});
+      };
+      nlmVid.addEventListener("loadedmetadata", onMeta);
+      nlmVid.load();
+    }
   });
 });
 var tideTabs = document.querySelectorAll(".tide-tab");
