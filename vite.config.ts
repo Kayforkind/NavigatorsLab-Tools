@@ -27,11 +27,6 @@ export default defineConfig({
             attrs: { 'http-equiv': 'Content-Security-Policy', content: csp },
             injectTo: 'head-prepend' as const,
           },
-          {
-            tag: 'script',
-            attrs: { src: './nl-signup.js', defer: true },
-            injectTo: 'body' as const,
-          },
         ];
       },
     },

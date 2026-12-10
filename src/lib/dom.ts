@@ -373,8 +373,142 @@ export function toast(msg: string): void {
   announce(msg);
 }
 
+/* ---------- 2026 Studio Chrome Enhancer (applies cleanly to all 24 local tool pages) ---------- */
+const TOOL_ICON_MAP: Record<string, string> = {
+  exif: '<path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6l7-3z"/><circle cx="12" cy="11" r="2.2"/>',
+  metadata: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.2-4.2"/><path d="M9 11h4"/>',
+  shrink: '<path d="M4 14h6v6M20 10h-6V4M14 10l6-6M10 14l-6 6"/>',
+  scan: '<path d="M4 7V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-2"/><line x1="4" y1="12" x2="20" y2="12"/>',
+  sign: '<path d="M3 17c2-4 4-4 5 0s3 2 5-3c1-2.5 2.5-2 3.5 1.5"/><path d="M3 21h18"/>',
+  receipts: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+  ocr: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5M8 17h8"/>',
+  qr: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 14h2v6h-6v-2"/>',
+  pdfpages: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  textdiff: '<path d="M6 6h5v12H6zM13 6h5v12h-5z"/><path d="M8 10h1M15 10h1M15 14h1"/>',
+  textstats: '<path d="M4 19h16M7 15v-5M12 15V7M17 15v-8"/>',
+  audio: '<path d="M4 12v0M8 8v8M12 5v14M16 9v6M20 11v2"/>',
+  invoice: '<path d="M6 3h12v18l-2.5-1.5L13 21l-2.5-1.5L8 21l-2-1.5V3z"/><path d="M9 9h6M9 13h4"/>',
+  rename: '<path d="M4 7h10M4 12h7M4 17h12"/><path d="M17 10l3 3-3 3"/>',
+  printprep: '<path d="M6 9V4h12v5"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v6H7z"/>',
+  breachcheck: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.2"/>',
+  agents: '<rect x="5" y="6" width="14" height="12" rx="3"/><circle cx="9.5" cy="12" r="1.3"/><circle cx="14.5" cy="12" r="1.3"/><path d="M12 3v3"/>',
+  status: '<path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>',
+};
+
+function toolSlugFromPath(): string {
+  const seg = (location.pathname.split('/').pop() || '').replace(/\.html$/i, '').toLowerCase();
+  return seg || 'exif';
+}
+
+function makeToolIconSvg(slug: string): string {
+  const body = TOOL_ICON_MAP[slug] || '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>';
+  return `<svg class="nl-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+}
+
+function stripLeadingEmoji(raw: string): string {
+  return raw.replace(/^[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D\s]+/u, '').trim();
+}
+
+function installStudioChrome(): void {
+  if (typeof document === 'undefined' || !document.querySelector('header.nl-top')) return;
+  const root = document.documentElement;
+  const saved = (() => {
+    try {
+      const t = localStorage.getItem('nl_tools_theme');
+      if (t === 'light' || t === 'dark') return t;
+      const st = localStorage.getItem('nl_structure');
+      if (st === 'bento') return 'light';
+      if (st === 'blueprint') return 'dark';
+    } catch { /* ignore */ }
+    return 'light';
+  })();
+  root.setAttribute('data-theme', saved);
+
+  // 1. Clean monochrome brand mark + theme toggle + Studio link in header.nl-top
+  const header = document.querySelector('header.nl-top');
+  if (header && !header.hasAttribute('data-nl-enhanced')) {
+    header.setAttribute('data-nl-enhanced', '1');
+    const brand = header.querySelector('.brand');
+    if (brand) {
+      brand.innerHTML =
+        '<span class="nl-brand-badge" aria-hidden="true">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 12 5l7 14"/><circle cx="12" cy="5" r="1.8" fill="currentColor" stroke="none"/></svg>' +
+        '</span><span>NavigatorsLab <b>Tools</b></span>';
+    }
+    const studioLink = document.createElement('a');
+    studioLink.className = 'plain nl-studio-link';
+    studioLink.href = 'https://navigatorslab.com/';
+    studioLink.textContent = '← Studio';
+    const themeBtn = document.createElement('button');
+    themeBtn.type = 'button';
+    themeBtn.className = 'nl-theme-btn';
+    const syncLabel = (cur: string) => {
+      themeBtn.textContent = cur === 'light' ? 'Dark' : 'Light';
+      themeBtn.setAttribute('aria-label', cur === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
+    };
+    syncLabel(saved);
+    themeBtn.addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      root.setAttribute('data-theme', next);
+      syncLabel(next);
+      try { localStorage.setItem('nl_tools_theme', next); } catch { /* ignore */ }
+    });
+    header.appendChild(studioLink);
+    header.appendChild(themeBtn);
+  }
+
+  // 2. Replace raw leading emoji in h1 with crisp monochrome SVG badge
+  const slug = toolSlugFromPath();
+  const h1 = document.querySelector('main h1');
+  if (h1 && !h1.querySelector('.nl-h1-badge')) {
+    const cleanText = stripLeadingEmoji(h1.textContent || '');
+    if (cleanText) {
+      h1.classList.add('nl-h1-enhanced');
+      h1.innerHTML = `<span class="nl-h1-badge">${makeToolIconSvg(slug)}</span><span>${cleanText.replace(/</g, '&lt;')}</span>`;
+    }
+  }
+
+  // 3. Replace raw emoji inside .drop .big with crisp upload SVG
+  const dropBig = document.querySelector('.drop .big');
+  if (dropBig && !dropBig.querySelector('svg')) {
+    dropBig.innerHTML =
+      '<svg class="nl-drop-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M12 15V4m0 0-4 4m4-4 4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>';
+  }
+
+  // 4. Clean 3-cell Local Sandbox Proof & Quick Navigation Strip above footer (eliminates empty bottom void)
+  const main = document.querySelector('main');
+  if (main && !document.querySelector('.nl-proof-strip')) {
+    const isBreach = slug === 'breachcheck';
+    const strip = document.createElement('section');
+    strip.className = 'nl-proof-strip';
+    strip.setAttribute('aria-label', 'Local Sandbox Guarantees and Quick Navigation');
+    strip.innerHTML =
+      '<div class="nl-proof-card">' +
+        '<span class="nl-proof-kicker">TRUST BOUNDARY</span>' +
+        `<strong>${isBreach ? '5-Char SHA-1 k-Anonymity' : '0 Bytes Uploaded'}</strong>` +
+        `<p>${isBreach ? 'Only the first 5 SHA-1 hex characters leave your tab; full hash checks run locally.' : 'Enforced by CSP connect-src sandbox. Verify zero outbound file traffic in DevTools.'}</p>` +
+      '</div>' +
+      '<div class="nl-proof-card">' +
+        '<span class="nl-proof-kicker">OFFLINE ENGINE</span>' +
+        '<strong>100% Local Browser RAM</strong>' +
+        '<p>Runs directly on your CPU via WebCrypto, Canvas &amp; WebAssembly — no accounts, no cookies, no limits.</p>' +
+      '</div>' +
+      '<div class="nl-proof-card">' +
+        '<span class="nl-proof-kicker">NAVIGATORSLAB SUITE</span>' +
+        '<strong>Switch Flagship Tools</strong>' +
+        '<div class="nl-proof-links">' +
+          '<a href="./index.html">All 24 Tools</a>' +
+          '<a href="https://navigatorslab.com/pdf-studio/">PDF Studio</a>' +
+          '<a href="https://navigatorslab.com/reimagine/">Reimagine</a>' +
+          '<a href="./agents.html">Agent MCP</a>' +
+        '</div>' +
+      '</div>';
+    main.appendChild(strip);
+  }
+}
+
 /* Pages import dom.ts unconditionally, so every page gets the base layer:
- * "?" cheat-sheet, Esc, and g-then-key navigation. Pages opt into extras
- * with onKey(). Modules run after DOM parse (type=module), so wiring the
- * document listener here is safe. */
+ * "?" cheat-sheet, Esc, g-then-key navigation, and 2026 Studio Chrome. */
 installShortcutDriver();
+installStudioChrome();

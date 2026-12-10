@@ -36,12 +36,13 @@
   --font-m:ui-monospace,"SF Mono","Cascadia Code","JetBrains Mono",Menlo,Consolas,"Liberation Mono",monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;overflow-x:clip}
 body{background:var(--bg);color:var(--ink);font-family:var(--font-d);font-size:17px;line-height:1.65;
-  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+  -webkit-font-smoothing:antialiased;overflow-x:clip}
 ::selection{background:rgba(94,234,212,.28)}
 a{color:inherit}
 .wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+@media(max-width:640px){.wrap{padding:0 16px}}
 /* ---------- nav ---------- */
 .nav{position:fixed;inset:0 0 auto 0;z-index:50;transition:background .35s,border-color .35s,backdrop-filter .35s;border-bottom:1px solid transparent}
 .nav.scrolled{background:rgba(5,7,13,.72);backdrop-filter:blur(14px);border-bottom-color:var(--line2)}
@@ -197,18 +198,19 @@ h2{font-size:clamp(30px,4vw,48px);line-height:1.08;letter-spacing:-.025em;font-w
 <body>
 <nav class="nav" id="nav">
   <div class="wrap nav-in">
-    <a class="brand" href="#top" aria-label="NavigatorsLab home">
+    <a class="brand" href="https://navigatorslab.com/" aria-label="NavigatorsLab Studio Home">
       <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#06131a" stroke-width="2.4" stroke-linecap="round"><path d="M9 3h6M10 3v5.2L4.8 17a3 3 0 0 0 2.6 4.5h9.2a3 3 0 0 0 2.6-4.5L14 8.2V3"/><path d="M7.5 14.5h9"/></svg></span>
       NavigatorsLab
     </a>
     <div class="nav-links">
+      <a href="https://navigatorslab.com/">← Studio</a>
       <a href="#agent">Agent Mode</a>
-      <a href="#examples">Examples</a>
-      <a href="#compare">Compare</a>
-      <a href="#faq">FAQ</a>
-      <a href="#privacy">Privacy</a>
+      <a href="#library">All 24 Tools</a>
+      <a href="https://navigatorslab.com/pdf-studio/">PDF Studio</a>
+      <a href="https://navigatorslab.com/reimagine/">Reimagine</a>
+      <a href="./status.html">Status</a>
     </div>
-    <a class="nav-cta magnetic" href="#examples">Browse the tools</a>
+    <a class="nav-cta magnetic" href="#library">Browse the tools</a>
   </div>
 </nav>
 
@@ -269,15 +271,15 @@ h2{font-size:clamp(30px,4vw,48px);line-height:1.08;letter-spacing:-.025em;font-w
 .agent-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
 @media(max-width:900px){.agent-grid{grid-template-columns:1fr}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:30px;
-  position:relative;overflow:hidden;transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .35s,box-shadow .35s;
+  position:relative;overflow:hidden;min-width:0;transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .35s,box-shadow .35s;
   transform-style:preserve-3d;will-change:transform}
 .card:hover{border-color:rgba(94,234,212,.4);box-shadow:0 20px 60px rgba(0,0,0,.45),0 0 0 1px rgba(94,234,212,.12)}
 .card .art{height:64px;margin-bottom:20px}
 .card .art img{height:64px;width:auto}
 .card h3{font-size:21px;margin-bottom:10px;letter-spacing:-.01em}
-.card p{color:var(--mut);font-size:15.5px}
-.card code{font-family:var(--font-m);font-size:13.5px;color:var(--cyan);background:rgba(94,234,212,.08);
-  padding:2px 8px;border-radius:7px;white-space:nowrap}
+.card p{color:var(--mut);font-size:15.5px;overflow-wrap:anywhere}
+.card code{font-family:var(--font-m);font-size:13px;color:var(--cyan);background:rgba(94,234,212,.08);
+  padding:2px 7px;border-radius:7px;white-space:normal;overflow-wrap:anywhere}
 .codeblock{margin-top:34px;background:#070b14;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .codeblock .bar{display:flex;align-items:center;gap:8px;padding:13px 18px;border-bottom:1px solid var(--line2);
   font-family:var(--font-m);font-size:12.5px;color:var(--dim)}
