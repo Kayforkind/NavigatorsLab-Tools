@@ -23,6 +23,9 @@
   "kv_namespaces": [
     { "binding": "STORE_KV", "id": "dfa08252e1d94c1ca98985dfb89bc1f7" }
   ],
+  "services": [
+    { "binding": "HOME_WORKER", "service": "navigatorslab-home" }
+  ],
   // Route patterns MUST use the trailing-* wildcard form. Exact-path patterns
   // (e.g. "navigatorslab.com/QR-Studio" with no star) demonstrably never fire
   // in this zone — requests bypass the worker and 404 — while wildcard

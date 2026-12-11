@@ -213,6 +213,11 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    /* ---- Forward root `/` & `/index.html` (including query-string variants) to navigatorslab-home ---- */
+    if ((url.pathname === '/' || url.pathname === '/index.html') && env && env.HOME_WORKER) {
+      return env.HOME_WORKER.fetch(request);
+    }
+
     /* ---- MCP endpoint for AI agents (Model Context Protocol) ---- */
     if (url.pathname === '/tools/mcp' || url.pathname === '/tools/mcp/') {
       const mcpRes = await handleMcp(request);
