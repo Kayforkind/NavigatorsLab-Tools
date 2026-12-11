@@ -4,8 +4,10 @@
 import { resolvePrettyTarget } from './mcp.ts';
 const CSP =
   "default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; " +
-  "img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' blob: data: https://api.pwnedpasswords.com; " +
+  "img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; manifest-src 'self'; " +
+  "connect-src 'self' blob: data: https://api.pwnedpasswords.com; " +
   "worker-src 'self' blob:; child-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
+const SW_CSP = "default-src 'self'; script-src 'self'; connect-src 'self'";
 
 import { handleRpc } from './mcp.ts';
 
@@ -226,17 +228,33 @@ export default {
       return new Response(mcpRes.body, { status: mcpRes.status, statusText: mcpRes.statusText, headers: h });
     }
 
-    /* ---- Member Pass same-origin subscriber endpoint (shared STORE_KV) ---- */
+    /* ---- Legacy unverified subscribe endpoints permanently closed (410 Gone) ---- */
     if (
       url.pathname === '/tools/subscribe' ||
       url.pathname === '/tools/subscribe/' ||
       url.pathname === '/subscribe' ||
       url.pathname === '/subscribe/'
     ) {
-      const subRes = await handleSubscribe(request, env);
-      const h = new Headers(subRes.headers);
-      for (const [k, v] of Object.entries(HEADERS)) h.set(k, v);
-      return new Response(subRes.body, { status: subRes.status, statusText: subRes.statusText, headers: h });
+      return new Response(
+        JSON.stringify({
+          ok: false,
+          error: 'Deprecated endpoint. Use https://navigatorslab.com/apps/subscribe with Turnstile verification.',
+        }),
+        {
+          status: 410,
+          headers: {
+            'content-type': 'application/json; charset=utf-8',
+            'cache-control': 'no-store',
+            'x-robots-tag': 'noindex',
+            'x-content-type-options': 'nosniff',
+          },
+        },
+      );
+    }
+
+    /* ---- Canonicalize /tools (no trailing slash) -> /tools/ so subpath PWA scope matches ---- */
+    if (url.pathname === '/tools') {
+      return Response.redirect(url.origin + '/tools/' + url.search, 301);
     }
 
     // map pretty paths: /tools/<id> -> /tools/<id>.html (and /tools -> /tools/index.html).
@@ -301,6 +319,10 @@ export default {
     const res = new Response(asset.body, asset);
     const headers = new Headers(res.headers);
     for (const [k, v] of Object.entries(HEADERS)) headers.set(k, v);
+    // Isolate Workbox Service Worker script CSP so precache fetches stay cleanly scoped
+    if (assetPath === '/tools/sw.js' || assetPath === '/sw.js') {
+      headers.set('content-security-policy', SW_CSP);
+    }
     // shields.io endpoint badges must flip colors fast after a prod-watch run
     if (url.pathname.startsWith('/tools/badge-')) headers.set('cache-control', 'public, max-age=300');
     // text docs (llms.txt, robots, etc.) must declare UTF-8 so agents parse them right

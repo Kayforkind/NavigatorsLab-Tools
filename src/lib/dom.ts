@@ -223,7 +223,7 @@ export async function sha256Hex(blob: Blob): Promise<string> {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-/** Trigger a browser download of a blob. */
+/** Trigger a browser download of a blob, followed by a debounced post-export local-RAM confirmation strip. */
 export function download(blob: Blob, name: string): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -231,6 +231,175 @@ export function download(blob: Blob, name: string): void {
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
+  schedulePostExportStrip();
+}
+
+/* ---------- Post-Export Zero-Interruption Confirmation Strip + Desktop PWA Install Hook ---------- */
+interface BeforeInstallPromptEvent extends Event {
+  prompt(): Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
+const exportStripState: {
+  burstCount: number;
+  debounceTimer: number | null;
+  hideTimer: number | null;
+  deferredPrompt: BeforeInstallPromptEvent | null;
+  hookInstalled: boolean;
+} = {
+  burstCount: 0,
+  debounceTimer: null,
+  hideTimer: null,
+  deferredPrompt: null,
+  hookInstalled: false,
+};
+
+function installPwaPromptHook(): void {
+  if (exportStripState.hookInstalled || typeof window === 'undefined') return;
+  exportStripState.hookInstalled = true;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    exportStripState.deferredPrompt = e as BeforeInstallPromptEvent;
+  });
+  window.addEventListener('appinstalled', () => {
+    exportStripState.deferredPrompt = null;
+  });
+}
+
+function isStandalonePwa(): boolean {
+  if (typeof window === 'undefined') return false;
+  const nav = navigator as Navigator & { standalone?: boolean };
+  return (
+    (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches) ||
+    nav.standalone === true
+  );
+}
+
+function isExportStripMuted(): boolean {
+  try {
+    if (sessionStorage.getItem('nl_export_strip_acted') === '1') return true;
+    const until = Number(localStorage.getItem('nl_export_strip_mute_until') || '0');
+    return Number.isFinite(until) && Date.now() < until;
+  } catch {
+    return false;
+  }
+}
+
+export function schedulePostExportStrip(): void {
+  if (typeof document === 'undefined' || typeof window === 'undefined') return;
+  if (isExportStripMuted()) return;
+  exportStripState.burstCount += 1;
+  if (exportStripState.debounceTimer !== null) {
+    window.clearTimeout(exportStripState.debounceTimer);
+  }
+  exportStripState.debounceTimer = window.setTimeout(() => {
+    const count = exportStripState.burstCount;
+    exportStripState.burstCount = 0;
+    exportStripState.debounceTimer = null;
+    renderPostExportStrip(count);
+  }, 600);
+}
+
+function renderPostExportStrip(fileCount: number): void {
+  if (typeof document === 'undefined' || isExportStripMuted()) return;
+  document.getElementById('nl-export-strip')?.remove();
+  if (exportStripState.hideTimer !== null) {
+    window.clearTimeout(exportStripState.hideTimer);
+    exportStripState.hideTimer = null;
+  }
+
+  const standalone = isStandalonePwa();
+  const hasPrompt = exportStripState.deferredPrompt !== null;
+  const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+  const shortcut = isMac ? '⌘D' : 'Ctrl+D';
+  const countLabel = fileCount > 1 ? `${fileCount} files processed` : 'Processed';
+
+  const bar = document.createElement('div');
+  bar.id = 'nl-export-strip';
+  bar.className = 'nl-export-strip';
+  bar.setAttribute('role', 'status');
+  bar.setAttribute('aria-live', 'polite');
+
+  const msg = document.createElement('div');
+  msg.className = 'nl-export-msg';
+  msg.innerHTML = `<span class="nl-export-check" aria-hidden="true">✓</span><span><strong>${countLabel} 100% in local RAM</strong> — 0 bytes uploaded.</span>`;
+
+  const actions = document.createElement('div');
+  actions.className = 'nl-export-actions';
+
+  const dismiss = (persistMute: boolean) => {
+    if (exportStripState.hideTimer !== null) {
+      window.clearTimeout(exportStripState.hideTimer);
+      exportStripState.hideTimer = null;
+    }
+    bar.classList.remove('show');
+    window.setTimeout(() => bar.remove(), 220);
+    if (persistMute) {
+      try {
+        localStorage.setItem('nl_export_strip_mute_until', String(Date.now() + 86_400_000));
+      } catch { /* ignore */ }
+    }
+  };
+
+  if (!standalone && hasPrompt) {
+    const installBtn = document.createElement('button');
+    installBtn.type = 'button';
+    installBtn.className = 'nl-exp-btn primary';
+    installBtn.textContent = 'Install Offline App';
+    installBtn.addEventListener('click', async () => {
+      const p = exportStripState.deferredPrompt;
+      if (!p) return;
+      try {
+        await p.prompt();
+        await p.userChoice;
+      } catch { /* ignore */ }
+      exportStripState.deferredPrompt = null;
+      try { sessionStorage.setItem('nl_export_strip_acted', '1'); } catch { /* ignore */ }
+      dismiss(false);
+    });
+    actions.appendChild(installBtn);
+  } else if (!standalone) {
+    const bmBtn = document.createElement('button');
+    bmBtn.type = 'button';
+    bmBtn.className = 'nl-exp-btn';
+    bmBtn.textContent = `Bookmark (${shortcut})`;
+    bmBtn.addEventListener('click', () => {
+      bmBtn.textContent = `Press ${shortcut} to save`;
+      announce(`Press ${shortcut} to bookmark this local tool for offline access.`);
+      try { sessionStorage.setItem('nl_export_strip_acted', '1'); } catch { /* ignore */ }
+      window.setTimeout(() => { bmBtn.textContent = `Bookmark (${shortcut})`; }, 3000);
+    });
+    actions.appendChild(bmBtn);
+  }
+
+  const copyBtn = document.createElement('button');
+  copyBtn.type = 'button';
+  copyBtn.className = 'nl-exp-btn';
+  copyBtn.textContent = 'Copy Tool Link';
+  copyBtn.addEventListener('click', async () => {
+    const ok = await copyTextToClipboard(window.location.href.split('#')[0]);
+    copyBtn.textContent = ok ? 'Link Copied ✓' : 'Copy Failed';
+    if (ok) {
+      try { sessionStorage.setItem('nl_export_strip_acted', '1'); } catch { /* ignore */ }
+    }
+    window.setTimeout(() => { copyBtn.textContent = 'Copy Tool Link'; }, 2400);
+  });
+  actions.appendChild(copyBtn);
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'nl-exp-close';
+  closeBtn.setAttribute('aria-label', 'Dismiss confirmation bar for 24 hours');
+  closeBtn.textContent = '×';
+  closeBtn.addEventListener('click', () => dismiss(true));
+  actions.appendChild(closeBtn);
+
+  bar.appendChild(msg);
+  bar.appendChild(actions);
+  document.body.appendChild(bar);
+  requestAnimationFrame(() => bar.classList.add('show'));
+
+  exportStripState.hideTimer = window.setTimeout(() => dismiss(false), standalone ? 6000 : 14_000);
 }
 
 /** status line helper: el(id).status('msg') — announces politely for SRs. */
@@ -512,3 +681,4 @@ function installStudioChrome(): void {
  * "?" cheat-sheet, Esc, g-then-key navigation, and 2026 Studio Chrome. */
 installShortcutDriver();
 installStudioChrome();
+installPwaPromptHook();

@@ -19,7 +19,8 @@ export default defineConfig({
       transformIndexHtml() {
         const csp =
           "default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; " +
-          "img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' blob: data: https://api.pwnedpasswords.com; " +
+          "img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; manifest-src 'self'; " +
+          "connect-src 'self' blob: data: https://api.pwnedpasswords.com; " +
           "worker-src 'self' blob:; child-src 'self' blob:; form-action 'none'; base-uri 'none'";
         return [
           {
@@ -45,11 +46,12 @@ export default defineConfig({
         theme_color: '#0b0f17',
         background_color: '#0b0f17',
         display: 'standalone',
-        start_url: '.',
-        scope: '.',
+        id: '/tools/',
+        start_url: '/tools/',
+        scope: '/tools/',
         icons: [
-          { src: './pwa-192.png', sizes: '192x192', type: 'image/png' },
-          { src: './pwa-512.png', sizes: '512x512', type: 'image/png' },
+          { src: './pwa-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: './pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
           { src: './pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
         // supporting OSes can offer "open with → NavigatorsLab Tools" for images;
