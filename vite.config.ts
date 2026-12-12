@@ -75,9 +75,12 @@ export default defineConfig({
         // held by the runtime NetworkFirst rule below — precaching them made
         // first-visit install ~58 MB and the SW activate slowly on real
         // networks (offline-pwa e2e flaked against production).
-        globIgnores: ['**/tess/**', '**/tessdata/**', '**/lamejs/**', '**/fx/**', '**/shots/**', '**/videos/**', 'reimagine.html'],
+        globIgnores: ['**/tess/**', '**/tessdata/**', '**/lamejs/**', '**/fx/**', '**/shots/**', '**/videos/**', 'reimagine.html', 'seo/**'],
         maximumFileSizeToCacheInBytes: 12 * 1024 * 1024,
         navigateFallback: 'index.html',
+        navigateFallbackDenylist: [
+          /^\/tools\/(remove-exif-metadata|strip-pdf-metadata|compress-images-offline|sign-document-offline|ocr-receipt-locally|merge-split-pdf-pages|trim-audio-offline|generate-invoice-pdf|create-qr-code-offline|compare-text-diff-offline)/,
+        ],
         // match precache entries regardless of query params — so returning
         // users on deep links (detail.html?id=…, qr.html?text=…, ?url=…)
         // get the real page, not the navigateFallback index.html

@@ -211,6 +211,19 @@ async function handleMcp(request) {
   return out === null ? new Response(null, { status: 202 }) : json(out, status);
 }
 
+const TOOLS_SEO_SLUGS = new Set([
+  'remove-exif-metadata',
+  'strip-pdf-metadata',
+  'compress-images-offline',
+  'sign-document-offline',
+  'ocr-receipt-locally',
+  'merge-split-pdf-pages',
+  'trim-audio-offline',
+  'generate-invoice-pdf',
+  'create-qr-code-offline',
+  'compare-text-diff-offline',
+]);
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -312,7 +325,15 @@ export default {
     }
     else {
       const tail = assetPath.slice('/tools/'.length);
-      if (tail && !tail.includes('.')) assetPath = `/tools/${tail}.html`;
+      const bareTail = tail.replace(/\.html$/i, '');
+      if (TOOLS_SEO_SLUGS.has(bareTail)) {
+        if (url.pathname.endsWith('/') || tail.endsWith('.html')) {
+          return Response.redirect(`${url.origin}/tools/${bareTail}${url.search}`, 301);
+        }
+        assetPath = `/tools/seo/${bareTail}.html`;
+      } else if (tail && !tail.includes('.')) {
+        assetPath = `/tools/${tail}.html`;
+      }
     }
 
     const asset = await env.ASSETS.fetch(new Request(new URL(assetPath, url.origin), request));
@@ -322,6 +343,9 @@ export default {
     // Isolate Workbox Service Worker script CSP so precache fetches stay cleanly scoped
     if (assetPath === '/tools/sw.js' || assetPath === '/sw.js') {
       headers.set('content-security-policy', SW_CSP);
+    }
+    if (assetPath.startsWith('/tools/seo/')) {
+      headers.set('cache-control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
     }
     // shields.io endpoint badges must flip colors fast after a prod-watch run
     if (url.pathname.startsWith('/tools/badge-')) headers.set('cache-control', 'public, max-age=300');
