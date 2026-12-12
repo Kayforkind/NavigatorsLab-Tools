@@ -69,23 +69,29 @@ export default defineConfig({
         // (informational) images can also be routed to the QR decoder the same way
       },
       workbox: {
-        // precache every page + asset so all tools work fully offline after first load
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,mjs,webmanifest,json,gz,wasm,txt}'],
+        // Precache static hashed JS/CSS/icons/manifests, while serving HTML via
+        // NetworkFirst runtimeCaching below so fresh deploys (including local-RAM
+        // ?handoff=1 tool chaining) take effect on the very first visit while still
+        // working offline in Airplane Mode after a single visit.
+        globPatterns: ['**/*.{js,css,svg,png,woff2,mjs,webmanifest,json,gz,wasm,txt}'],
         // Heavy lazy-loaded engines + dev fixtures are fetched at first use and
         // held by the runtime NetworkFirst rule below — precaching them made
         // first-visit install ~58 MB and the SW activate slowly on real
         // networks (offline-pwa e2e flaked against production).
-        globIgnores: ['**/tess/**', '**/tessdata/**', '**/lamejs/**', '**/fx/**', '**/shots/**', '**/videos/**', 'reimagine.html', 'seo/**'],
+        globIgnores: ['**/tess/**', '**/tessdata/**', '**/lamejs/**', '**/fx/**', '**/shots/**', '**/videos/**', 'reimagine.html', 'seo/**', '**/*.html'],
         maximumFileSizeToCacheInBytes: 12 * 1024 * 1024,
-        navigateFallback: 'index.html',
-        navigateFallbackDenylist: [
-          /^\/tools\/(remove-exif-metadata|strip-pdf-metadata|compress-images-offline|sign-document-offline|ocr-receipt-locally|merge-split-pdf-pages|trim-audio-offline|generate-invoice-pdf|create-qr-code-offline|compare-text-diff-offline)/,
-        ],
-        // match precache entries regardless of query params — so returning
-        // users on deep links (detail.html?id=…, qr.html?text=…, ?url=…)
-        // get the real page, not the navigateFallback index.html
+        navigateFallback: null,
         ignoreURLParametersMatching: [/./],
         runtimeCaching: [
+          {
+            urlPattern: ({ request, url }) => request.mode === 'navigate' && url.origin === self.location.origin,
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'nl-tools-pages-v2',
+              networkTimeoutSeconds: 3,
+              matchOptions: { ignoreSearch: true },
+            },
+          },
           {
             urlPattern: ({ url }) => url.origin === self.location.origin,
             handler: 'NetworkFirst',

@@ -340,12 +340,15 @@ export default {
     const res = new Response(asset.body, asset);
     const headers = new Headers(res.headers);
     for (const [k, v] of Object.entries(HEADERS)) headers.set(k, v);
-    // Isolate Workbox Service Worker script CSP so precache fetches stay cleanly scoped
-    if (assetPath === '/tools/sw.js' || assetPath === '/sw.js') {
+    // Isolate Workbox Service Worker script CSP & disable stale SW caching
+    if (assetPath === '/tools/sw.js' || assetPath === '/sw.js' || assetPath === '/tools/registerSW.js') {
       headers.set('content-security-policy', SW_CSP);
+      headers.set('cache-control', 'no-cache, no-store, must-revalidate');
     }
     if (assetPath.startsWith('/tools/seo/')) {
       headers.set('cache-control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
+    } else if (assetPath.endsWith('.html')) {
+      headers.set('cache-control', 'public, max-age=0, must-revalidate');
     }
     // shields.io endpoint badges must flip colors fast after a prod-watch run
     if (url.pathname.startsWith('/tools/badge-')) headers.set('cache-control', 'public, max-age=300');

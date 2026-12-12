@@ -1,4 +1,6 @@
 /* ---------- shared helpers ---------- */
+import { closeQuickLauncher, mountStudioBar, openQuickLauncher } from './studioBar';
+import { consumeChainFile, getChainTargetsForFile, stashChainFile } from './localChain';
 
 /* ---------- announcements: one polite live region per page ----------
  * Every tool reports its result through status(); routing that through an
@@ -130,8 +132,14 @@ function installShortcutDriver(): void {
   document.addEventListener('keydown', (e) => {
     const t = e.target as HTMLElement | null;
     const typing = !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
-    // Escape closes the overlay even from inside fields.
-    if (e.key === 'Escape') { hideOverlay(); return; }
+    // Escape closes overlays even from inside fields.
+    if (e.key === 'Escape') { hideOverlay(); closeQuickLauncher(); return; }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      hideOverlay();
+      openQuickLauncher();
+      return;
+    }
     if (typing || e.defaultPrevented) return;
     if (gPending) {
       gPending = false;
@@ -175,6 +183,8 @@ export function pickFiles(accept: string, { multiple = true }: { multiple?: bool
  *  Pass { accept, multiple } (or set data-accept / data-multiple in markup)
  *  so the picker matches the tool's own constraints; the tool's drop callback
  *  then handles those files exactly like a drop. */
+let handoffConsumed = false;
+
 export function onDrop(
   el: HTMLElement,
   cb: (files: File[]) => void,
@@ -187,6 +197,22 @@ export function onDrop(
     if (files.length) cb(files);
   };
   el.addEventListener('nl-files', (e) => onFiles((e as CustomEvent<File[]>).detail));
+  if (!handoffConsumed && typeof window !== 'undefined') {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('handoff') === '1') {
+      handoffConsumed = true;
+      try {
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.delete('handoff');
+        window.history.replaceState(null, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+      } catch { /* ignore */ }
+      void consumeChainFile().then((incoming) => {
+        if (!incoming) return;
+        onFiles([incoming.file]);
+        toast(`Loaded ${incoming.file.name} from local RAM (0 bytes uploaded)`);
+      });
+    }
+  }
   const over = (e: DragEvent) => { e.preventDefault(); el.classList.add('dz-over'); };
   const leave = () => el.classList.remove('dz-over');
   const drop = (e: DragEvent) => {
@@ -231,6 +257,7 @@ export function download(blob: Blob, name: string): void {
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
+  exportStripState.lastExport = { blob, name };
   schedulePostExportStrip();
 }
 
@@ -246,12 +273,14 @@ const exportStripState: {
   hideTimer: number | null;
   deferredPrompt: BeforeInstallPromptEvent | null;
   hookInstalled: boolean;
+  lastExport: { blob: Blob; name: string } | null;
 } = {
   burstCount: 0,
   debounceTimer: null,
   hideTimer: null,
   deferredPrompt: null,
   hookInstalled: false,
+  lastExport: null,
 };
 
 function installPwaPromptHook(): void {
@@ -340,6 +369,30 @@ function renderPostExportStrip(fileCount: number): void {
       } catch { /* ignore */ }
     }
   };
+
+  const lastExp = exportStripState.lastExport;
+  const chainTargets = lastExp
+    ? getChainTargetsForFile(lastExp.name, lastExp.blob.type, toolSlugFromPath())
+    : [];
+  for (const target of chainTargets) {
+    const chainBtn = document.createElement('button');
+    chainBtn.type = 'button';
+    chainBtn.className = 'nl-exp-btn chain';
+    chainBtn.textContent = target.label;
+    chainBtn.title = 'Transfer output directly in local browser IndexedDB — 0 bytes uploaded';
+    chainBtn.addEventListener('click', async () => {
+      if (!lastExp) return;
+      chainBtn.disabled = true;
+      chainBtn.textContent = 'Transferring…';
+      const ok = await stashChainFile(lastExp.blob, lastExp.name, toolSlugFromPath());
+      if (ok) {
+        window.location.href = target.href;
+      } else {
+        window.location.href = target.href.replace(/([?&])handoff=1&?/, '$1').replace(/[?&]$/, '');
+      }
+    });
+    actions.appendChild(chainBtn);
+  }
 
   if (!standalone && hasPrompt) {
     const installBtn = document.createElement('button');
@@ -580,6 +633,7 @@ function stripLeadingEmoji(raw: string): string {
 
 function installStudioChrome(): void {
   if (typeof document === 'undefined' || !document.querySelector('header.nl-top')) return;
+  mountStudioBar();
   const root = document.documentElement;
   const saved = (() => {
     try {
