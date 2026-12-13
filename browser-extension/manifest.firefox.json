@@ -3,8 +3,8 @@
   "name": "NavigatorsLab Local Studio Companion",
   "short_name": "NavigatorsLab",
   "version": "1.0.0",
-  "description": "1-click launcher and right-click menu for 24 zero-upload local-RAM browser utilities, Offline PDF Studio, Insights, and Predictions.",
-  "homepage_url": "https://navigatorslab.com/tools/",
+  "description": "1-click launcher and right-click menu for 29 zero-upload local-RAM browser utilities, Dev & QA sandboxes, Offline PDF Studio, Insights, and Predictions.",
+  "homepage_url": "https://navigatorslab.com/",
   "browser_specific_settings": {
     "gecko": {
       "id": "studio-companion@navigatorslab.com",

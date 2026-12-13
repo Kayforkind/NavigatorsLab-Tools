@@ -144,7 +144,7 @@ function installShortcutDriver(): void {
     if (gPending) {
       gPending = false;
       clearTimeout(gTimer);
-      if (e.key === 'h') { location.href = './index.html'; return; }
+      if (e.key === 'h') { location.href = 'https://navigatorslab.com/#catalog'; return; }
       if (e.key === 'a') { location.href = './agents.html'; return; }
       if (e.key === 's') { location.href = './status.html'; return; }
       if (e.key === '?') { showOverlay(); return; }
@@ -721,7 +721,7 @@ function installStudioChrome(): void {
         '<span class="nl-proof-kicker">NAVIGATORSLAB SUITE</span>' +
         '<strong>Switch Flagship Tools</strong>' +
         '<div class="nl-proof-links">' +
-          '<a href="./index.html">All 24 Tools</a>' +
+          '<a href="https://navigatorslab.com/#catalog">All Tools</a>' +
           '<a href="https://navigatorslab.com/pdf-studio/">PDF Studio</a>' +
           '<a href="https://navigatorslab.com/reimagine/">Reimagine</a>' +
           '<a href="./agents.html">Agent MCP</a>' +

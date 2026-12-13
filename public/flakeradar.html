@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="T126 Flake Radar — CI Mission Control & Telemetry Radar. Computes pass/fail transition entropy, flags retry-masked passes, classifies root causes, and enforces quarantine SLAs locally.">
+  <title>T126 · Flake Radar — CI Mission Control</title>
+  <link rel="stylesheet" href="./dev/flakeradar/styles.css">
+</head>
+<body>
+  <div class="orbital-backdrop" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="https://navigatorslab.com/#catalog" aria-label="NavigatorsLab catalog home">
+        <span class="brand-reticle" aria-hidden="true">
+          <span class="reticle-ring"></span>
+          <span class="brand-code">NL</span>
+        </span>
+        <span class="brand-copy">
+          <strong>NavigatorsLab</strong>
+          <small>CI Mission Control · Cleanroom Standalone</small>
+        </span>
+      </a>
+
+      <div class="topmeta">
+        <span class="live-pill"><span class="live-dot" aria-hidden="true"></span>100% Local · Offline</span>
+        <span class="id-chip">T126 · Port 5225</span>
+        <span class="score-chip" aria-label="Audited score 96 out of 100">96<small>/100</small></span>
+        <a class="all-link" href="https://navigatorslab.com/#catalog">All Tools <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-label="Flake Radar mission overview">
+      <div class="hero-copy">
+        <p class="kicker">
+          <span class="kicker-id">T126</span>
+          <span class="kicker-sep" aria-hidden="true">//</span>
+          Testing &amp; QA
+          <span class="kicker-sep" aria-hidden="true">//</span>
+          Flake &amp; Retry Telemetry Audit
+        </p>
+        <h1>Flake Radar</h1>
+        <p class="lede">
+          Computes pass/fail transition entropy, exposes retry-masked passes, classifies root-cause failure signatures, and enforces quarantine SLAs before flaky suites burn CI shard minutes.
+        </p>
+        <div class="cap-strip" aria-label="Core telemetry capabilities">
+          <span class="cap-chip">JUnit XML Importer</span>
+          <span class="cap-chip">Transition Entropy Math</span>
+          <span class="cap-chip">P / F / R Oscillation Strips</span>
+          <span class="cap-chip">Quarantine SLA Gate</span>
+          <span class="cap-chip">Markdown Quarantine Plan</span>
+        </div>
+      </div>
+
+      <div class="hero-radar" aria-label="Orbital telemetry radar bezel, audited rating 96 out of 100">
+        <div class="radar-bezel">
+          <svg class="hero-radar-svg" viewBox="0 0 220 220" width="220" height="220" aria-hidden="true">
+            <defs>
+              <radialGradient id="heroRadarBg" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#131c3d" stop-opacity="0.95"/>
+                <stop offset="70%" stop-color="#090f24" stop-opacity="0.96"/>
+                <stop offset="100%" stop-color="#060919" stop-opacity="1"/>
+              </radialGradient>
+              <linearGradient id="heroSweepGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#a3e635" stop-opacity="0.38"/>
+                <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.14"/>
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <circle cx="110" cy="110" r="102" fill="url(#heroRadarBg)" stroke="rgba(56,189,248,0.28)" stroke-width="1.2"/>
+            <circle cx="110" cy="110" r="76" fill="none" stroke="rgba(148,163,200,0.16)" stroke-dasharray="3 4"/>
+            <circle cx="110" cy="110" r="50" fill="none" stroke="rgba(148,163,200,0.16)" stroke-dasharray="3 4"/>
+            <circle cx="110" cy="110" r="24" fill="none" stroke="rgba(163,230,53,0.28)"/>
+            <line x1="110" y1="8" x2="110" y2="212" stroke="rgba(148,163,200,0.14)" stroke-width="1"/>
+            <line x1="8" y1="110" x2="212" y2="110" stroke="rgba(148,163,200,0.14)" stroke-width="1"/>
+            <g class="radar-sweep-arm">
+              <path d="M110,110 L110,10 A100,100 0 0,1 196.6,60 Z" fill="url(#heroSweepGrad)"/>
+              <line x1="110" y1="110" x2="110" y2="10" stroke="#a3e635" stroke-width="1.6" stroke-opacity="0.85"/>
+            </g>
+            <circle cx="110" cy="110" r="4" fill="#a3e635"/>
+            <circle class="blip-pulse" cx="171" cy="64" r="10" fill="none" stroke="#fb7185" stroke-width="1.2" stroke-opacity="0.6"/>
+            <circle cx="171" cy="64" r="4.5" fill="#fb7185"/>
+            <circle cx="67" cy="144" r="4" fill="#facc15"/>
+            <circle cx="67" cy="144" r="8" fill="none" stroke="#facc15" stroke-width="1" stroke-opacity="0.45"/>
+            <polygon points="154,154 160,160 154,166 148,160" fill="#fb7185"/>
+            <circle cx="114" cy="98" r="3.5" fill="#a3e635"/>
+            <text x="110" y="21" text-anchor="middle" fill="#64749c" font-family="Consolas, monospace" font-size="8">ENTROPY 100%</text>
+            <text x="110" y="205" text-anchor="middle" fill="#64749c" font-family="Consolas, monospace" font-size="8">ORBITAL SCAN · T126</text>
+          </svg>
+          <div class="hero-radar-readout">
+            <div class="readout-metric">
+              <span class="readout-label">Audited Rating</span>
+              <strong class="readout-score">96<span>/100</span></strong>
+            </div>
+            <div class="readout-metric">
+              <span class="readout-label">Engine Mode</span>
+              <strong class="readout-mode">Deterministic</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="input-deck" aria-labelledby="workbench-title">
+      <div class="deck-main">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Telemetry Input Deck · JSON &amp; JUnit XML</p>
+            <h2 id="workbench-title">CI Test History Register</h2>
+          </div>
+          <div class="actions">
+            <button class="button button-quiet" id="load-sample" type="button">Load sample ↺</button>
+            <button class="button button-quiet" id="clear" type="button">Clear</button>
+          </div>
+        </div>
+
+        <div class="preset-bar" id="preset-bar" aria-label="Scenario presets and local file import"></div>
+        <div id="fields" class="fields"></div>
+
+        <div class="run-row">
+          <button class="button button-run" id="run" type="button">
+            <span class="run-indicator" aria-hidden="true"></span>
+            Run Flake Radar <span aria-hidden="true">→</span>
+          </button>
+          <p class="run-note">Ctrl+Enter · JUnit XML or JSON register · deterministic local engine · zero egress</p>
+        </div>
+      </div>
+
+      <aside class="deck-intel" aria-label="Mission telemetry briefing">
+        <div class="intel-card">
+          <p class="eyebrow">Mission Brief</p>
+          <p class="intel-body">Flaky tests are blindly retried in CI until green, masking real race conditions and burning shard minutes.</p>
+        </div>
+        <div class="intel-card">
+          <p class="eyebrow">CI Vendor Blind Spot</p>
+          <p class="intel-body">CI vendors count retries as passes without isolating oscillation rate, retry-masked green runs, or root-cause signatures.</p>
+        </div>
+        <div class="intel-card">
+          <p class="eyebrow">Audit Pipeline</p>
+          <ol class="steps">
+            <li>Import JUnit XML or load the CI run-history JSON register.</li>
+            <li>Compute consecutive P/F/R transition flip-rate entropy.</li>
+            <li>Classify race, clock, port, or regression signatures &amp; enforce quarantine SLAs.</li>
+            <li>Copy the Markdown quarantine plan or export the signed JSON receipt.</li>
+          </ol>
+        </div>
+        <div class="local-note">
+          <span class="local-dot" aria-hidden="true"></span>
+          <p><strong>Zero-Egress Cleanroom.</strong> Strict CSP, zero network calls, 100% browser-local parsing &amp; math.</p>
+        </div>
+      </aside>
+
+      <div class="status" id="status" role="status" aria-live="polite">Initializing Flake Radar telemetry engine…</div>
+    </section>
+
+    <section class="result-stage" aria-label="Mission-Control Telemetry and Oscillation Stage">
+      <div class="result" id="result" aria-label="Workflow result">
+        <div class="empty-result">
+          <span class="empty-mark" aria-hidden="true">◎</span>
+          <h2>Radar Standing By</h2>
+          <p>Choose a CI preset, drop a JUnit XML report, or run the seeded register to plot oscillation entropy.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>T126 · Flake Radar (v3.0) · CI Mission Control</span>
+    <span>Standalone Cleanroom Verified · No Network · No Dependencies</span>
+    <a href="https://navigatorslab.com/#catalog">NavigatorsLab Catalog</a>
+  </footer>
+
+  <script src="./dev/flakeradar/logic.js"></script>
+  <script src="./dev/flakeradar/app.js"></script>
+</body>
+</html>

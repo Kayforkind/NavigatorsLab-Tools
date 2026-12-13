@@ -9,23 +9,29 @@ export interface LauncherEntry {
 }
 
 export const STUDIO_LAUNCHER_ITEMS: ReadonlyArray<LauncherEntry> = [
-  { label: 'Photo Privacy Kit (Strip EXIF GPS)', group: '24 Browser Tools', hint: '0 Uploads', href: '/tools/exif.html', keywords: 'exif gps metadata camera photo strip jpg png webp' },
-  { label: 'Metadata Checker (PDF / DOCX / Image)', group: '24 Browser Tools', hint: '0 Uploads', href: '/tools/metadata.html', keywords: 'metadata author audit pdf docx xlsx pptx exif' },
-  { label: 'Image Shrinker & WebP Compressor', group: '24 Browser Tools', hint: '0 Uploads', href: '/tools/shrink.html', keywords: 'shrink compress resize image webp jpg png' },
-  { label: 'PDF Pages (Merge / Split / Rotate)', group: '24 Browser Tools', hint: '0 Uploads', href: '/tools/pdfpages.html', keywords: 'pdf merge split reorder rotate pages' },
-  { label: 'Document Scanner & Crop', group: '24 Browser Tools', hint: '0 Uploads', href: '/tools/scan.html', keywords: 'scan camera document perspective crop straighten' },
-  { label: 'E-Sign Pad (Draw Signature)', group: '24 Browser Tools', hint: '0 Uploads', href: '/tools/sign.html', keywords: 'sign signature draw transparent png ink' },
-  { label: 'Receipt OCR → Text & CSV (Local WASM)', group: '24 Browser Tools', hint: '0 Uploads', href: '/tools/ocr.html', keywords: 'ocr receipt tesseract scan text csv' },
-  { label: 'Receipts-to-PDF Expense Bundler', group: '24 Browser Tools', hint: '0 Uploads', href: '/tools/receipts.html', keywords: 'receipts expense pdf bundle reimbursement' },
-  { label: 'Invoice PDF Generator', group: '24 Browser Tools', hint: '0 Uploads', href: '/tools/invoice.html', keywords: 'invoice pdf freelance billing' },
-  { label: 'Text & Code Diff Checker', group: '24 Browser Tools', hint: '0 Uploads', href: '/tools/textdiff.html', keywords: 'diff compare text code contract json' },
-  { label: 'Audio Trimmer (MP3 / WAV)', group: '24 Browser Tools', hint: '0 Uploads', href: '/tools/audio.html', keywords: 'audio trim cut mp3 wav waveform' },
-  { label: 'Offline QR Code Generator', group: '24 Browser Tools', hint: '0 Uploads', href: '/tools/qr.html', keywords: 'qr wifi vcard svg png' },
-  { label: 'Password Breach Check (k-Anonymity)', group: '24 Browser Tools', hint: 'Local SHA-1', href: '/tools/breachcheck.html', keywords: 'breach password pwned security sha1' },
-  { label: 'Batch File Renamer', group: '24 Browser Tools', hint: '0 Uploads', href: '/tools/rename.html', keywords: 'rename batch regex files zip' },
-  { label: 'Text Stats & Readability', group: '24 Browser Tools', hint: '0 Uploads', href: '/tools/textstats.html', keywords: 'word count readability stats text' },
-  { label: 'Print Prep & Crop Marks', group: '24 Browser Tools', hint: '0 Uploads', href: '/tools/printprep.html', keywords: 'print bleed crop marks pdf' },
-  { label: 'All 24 Browser Tools Hub', group: '24 Browser Tools', hint: 'Suite Hub', href: '/tools/index.html', keywords: 'all tools hub pwa offline' },
+  { label: 'Playwright Trace Forensics', group: 'Dev & QA Sandboxes', hint: '0 Uploads', href: '/tools/playwrighttrace.html', keywords: 'playwright trace har selector hydration 5xx qa' },
+  { label: 'A11y Tree Diff (WCAG-AAA)', group: 'Dev & QA Sandboxes', hint: '0 Uploads', href: '/tools/a11ytreediff.html', keywords: 'accessibility a11y aria role diff keyboard wcag' },
+  { label: 'Webhook & Idempotency Harness', group: 'Dev & QA Sandboxes', hint: '0 Uploads', href: '/tools/webhookharness.html', keywords: 'webhook hmac idempotency replay stripe retry' },
+  { label: 'SQL Migration Rig (Lock & Checksum)', group: 'Dev & QA Sandboxes', hint: '0 Uploads', href: '/tools/migrationrig.html', keywords: 'sql migration ddl lock checksum rollback postgres' },
+  { label: 'Contract Harness (Consumer/Provider)', group: 'Dev & QA Sandboxes', hint: '0 Uploads', href: '/tools/contractharness.html', keywords: 'contract api json schema breaking change provider' },
+  { label: 'Flake Radar (CI Entropy & JUnit)', group: 'Dev & QA Sandboxes', hint: '0 Uploads', href: '/tools/flakeradar.html', keywords: 'flake ci junit retry entropy quarantine test' },
+  { label: 'Photo Privacy Kit (Strip EXIF GPS)', group: 'Browser Utilities', hint: '0 Uploads', href: '/tools/exif.html', keywords: 'exif gps metadata camera photo strip jpg png webp' },
+  { label: 'Metadata Checker (PDF / DOCX / Image)', group: 'Browser Utilities', hint: '0 Uploads', href: '/tools/metadata.html', keywords: 'metadata author audit pdf docx xlsx pptx exif' },
+  { label: 'Image Shrinker & WebP Compressor', group: 'Browser Utilities', hint: '0 Uploads', href: '/tools/shrink.html', keywords: 'shrink compress resize image webp jpg png' },
+  { label: 'PDF Pages (Merge / Split / Rotate)', group: 'Browser Utilities', hint: '0 Uploads', href: '/tools/pdfpages.html', keywords: 'pdf merge split reorder rotate pages' },
+  { label: 'Document Scanner & Crop', group: 'Browser Utilities', hint: '0 Uploads', href: '/tools/scan.html', keywords: 'scan camera document perspective crop straighten' },
+  { label: 'E-Sign Pad (Draw Signature)', group: 'Browser Utilities', hint: '0 Uploads', href: '/tools/sign.html', keywords: 'sign signature draw transparent png ink' },
+  { label: 'Receipt OCR → Text & CSV (Local WASM)', group: 'Browser Utilities', hint: '0 Uploads', href: '/tools/ocr.html', keywords: 'ocr receipt tesseract scan text csv' },
+  { label: 'Receipts-to-PDF Expense Bundler', group: 'Browser Utilities', hint: '0 Uploads', href: '/tools/receipts.html', keywords: 'receipts expense pdf bundle reimbursement' },
+  { label: 'Invoice PDF Generator', group: 'Browser Utilities', hint: '0 Uploads', href: '/tools/invoice.html', keywords: 'invoice pdf freelance billing' },
+  { label: 'Text & Code Diff Checker', group: 'Browser Utilities', hint: '0 Uploads', href: '/tools/textdiff.html', keywords: 'diff compare text code contract json' },
+  { label: 'Audio Trimmer (MP3 / WAV)', group: 'Browser Utilities', hint: '0 Uploads', href: '/tools/audio.html', keywords: 'audio trim cut mp3 wav waveform' },
+  { label: 'Offline QR Code Generator', group: 'Browser Utilities', hint: '0 Uploads', href: '/tools/qr.html', keywords: 'qr wifi vcard svg png' },
+  { label: 'Password Breach Check (k-Anonymity)', group: 'Browser Utilities', hint: 'Local SHA-1', href: '/tools/breachcheck.html', keywords: 'breach password pwned security sha1' },
+  { label: 'Batch File Renamer', group: 'Browser Utilities', hint: '0 Uploads', href: '/tools/rename.html', keywords: 'rename batch regex files zip' },
+  { label: 'Text Stats & Readability', group: 'Browser Utilities', hint: '0 Uploads', href: '/tools/textstats.html', keywords: 'word count readability stats text' },
+  { label: 'Print Prep & Crop Marks', group: 'Browser Utilities', hint: '0 Uploads', href: '/tools/printprep.html', keywords: 'print bleed crop marks pdf' },
+  { label: 'All 29 NavigatorsLab Tools Catalog', group: 'Ecosystem', hint: 'Main Catalog', href: 'https://navigatorslab.com/#catalog', keywords: 'all tools catalog pwa offline hub' },
   { label: 'PDF Studio — Redact PDF (+ SHA-256 Receipt)', group: 'PDF Studio', hint: '3-Pass Gate', href: 'https://navigatorslab.com/pdf-studio/?tool=redact', keywords: 'pdf redact permanent hipaa legal receipt' },
   { label: 'PDF Studio — Edit Text & Sign Offline', group: 'PDF Studio', hint: '0 Uploads', href: 'https://navigatorslab.com/pdf-studio/', keywords: 'pdf studio edit sign merge forms ocr' },
   { label: 'NavigatorsLab Studio Home', group: 'Ecosystem', hint: 'navigatorslab.com', href: 'https://navigatorslab.com/', keywords: 'home studio flagships architecture' },
@@ -75,7 +81,7 @@ export function openQuickLauncher(): void {
   const input = document.createElement('input');
   input.type = 'search';
   input.className = 'nl-ql-input';
-  input.placeholder = 'Jump to any of 24 local tools, PDF Studio, Insights, or Predictions…';
+  input.placeholder = 'Jump to any of 29 local tools, PDF Studio, Insights, or Predictions…';
   input.setAttribute('aria-label', 'Search NavigatorsLab utilities');
 
   const escBtn = document.createElement('button');
@@ -198,7 +204,7 @@ export function mountStudioBar(): void {
         '<span class="nl-studio-bar-brand" aria-hidden="true">NL</span>' +
         '<a class="nl-studio-bar-link" href="https://navigatorslab.com/">Studio</a>' +
         '<a class="nl-studio-bar-link" href="https://navigatorslab.com/pdf-studio/">PDF Studio</a>' +
-        '<a class="nl-studio-bar-link active" aria-current="page" href="https://navigatorslab.com/tools/">24 Tools</a>' +
+        '<a class="nl-studio-bar-link active" aria-current="page" href="https://navigatorslab.com/#catalog">All Tools</a>' +
         '<a class="nl-studio-bar-link" href="https://insights.navigatorslab.com/">Insights</a>' +
         '<a class="nl-studio-bar-link" href="https://predictions.navigatorslab.com/">Predictions</a>' +
         '<a class="nl-studio-bar-link" href="https://predictions.navigatorslab.com/challenge">Daily Challenge</a>' +

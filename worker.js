@@ -46,6 +46,288 @@ const SUB_RATE = new Map();
 const SUB_LIMIT = 10;
 const SUB_WINDOW_MS = 600_000;
 
+const TEL_RATE = new Map();
+const TEL_LIMIT = 60;
+const TEL_WINDOW_MS = 60_000;
+
+const TELEMETRY_CLIENT_JS = `(function(){
+  'use strict';
+  if (!/^(?:www\\.)?navigatorslab\\.com$/i.test(location.hostname)) return;
+  if (window.__nlTelemetryInit) return;
+  window.__nlTelemetryInit = true;
+
+  var ENDPOINT = '/tools/api/telemetry';
+  var cleanPath = (location.pathname || '/tools/').split('?')[0].split('#')[0].slice(0, 160);
+  if (!cleanPath.startsWith('/tools')) return;
+
+  var vid = '';
+  var email = '';
+  var name = '';
+  try {
+    vid = localStorage.getItem('nl-vid-v1') || '';
+    if (!/^v_[a-zA-Z0-9_-]{6,48}$/.test(vid)) {
+      var rnd = new Uint8Array(8);
+      (window.crypto && crypto.getRandomValues) ? crypto.getRandomValues(rnd) : rnd.forEach(function(_, i){ rnd[i] = Math.floor(Math.random() * 256); });
+      vid = 'v_' + Array.from(rnd, function(b){ return b.toString(16).padStart(2, '0'); }).join('');
+      localStorage.setItem('nl-vid-v1', vid);
+    }
+    var rawMem = localStorage.getItem('nl-member-v1');
+    if (rawMem) {
+      var mem = JSON.parse(rawMem);
+      if (mem && typeof mem.email === 'string') email = mem.email.slice(0, 180);
+      if (mem && typeof mem.name === 'string') name = mem.name.slice(0, 80);
+    }
+  } catch (e) {
+    vid = vid || ('v_' + Math.random().toString(36).slice(2, 12));
+  }
+
+  var refHost = 'direct';
+  try {
+    if (document.referrer) {
+      var ru = new URL(document.referrer);
+      if (ru.hostname && !/^(?:www\\.)?navigatorslab\\.com$/i.test(ru.hostname)) {
+        refHost = ru.hostname.slice(0, 120);
+      } else if (ru.hostname) {
+        refHost = 'internal:' + ru.pathname.slice(0, 80);
+      }
+    }
+  } catch (e) {}
+
+  function sendEvents(evList, useBeacon) {
+    if (!evList || !evList.length) return;
+    var payload = JSON.stringify({
+      vid: vid,
+      email: email || undefined,
+      name: name || undefined,
+      referrer: refHost,
+      events: evList.slice(0, 12),
+    });
+    if (useBeacon && navigator.sendBeacon) {
+      try {
+        var blob = new Blob([payload], { type: 'application/json' });
+        if (navigator.sendBeacon(ENDPOINT, blob)) return;
+      } catch (e) {}
+    }
+    try {
+      fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: payload,
+        keepalive: true,
+        credentials: 'omit',
+      }).catch(function(){});
+    } catch (e) {}
+  }
+
+  var title = (document.title || cleanPath).slice(0, 140);
+  sendEvents([{ type: 'pageview', path: cleanPath, title: title, category: 'Browser Tools' }], false);
+
+  var visibleMs = 0;
+  var visStart = document.visibilityState === 'visible' ? Date.now() : 0;
+  var maxScroll = 0;
+  var flushed = false;
+
+  function updateScroll() {
+    var docH = Math.max(document.documentElement.scrollHeight || 0, document.body ? document.body.scrollHeight : 0);
+    var winH = window.innerHeight || 0;
+    if (docH <= winH) { maxScroll = Math.max(maxScroll, 100); return; }
+    var pct = Math.min(100, Math.max(0, Math.round(((window.scrollY + winH) / docH) * 100)));
+    if (pct > maxScroll) maxScroll = pct;
+  }
+  window.addEventListener('scroll', updateScroll, { passive: true });
+  setTimeout(updateScroll, 600);
+
+  document.addEventListener('click', function(ev) {
+    var el = ev.target && ev.target.closest ? ev.target.closest('button, a[download], a[href^="https://"], [data-preset], [data-export-json], [data-export-artifact], #run, #strip, #btnDiff, #load-sample') : null;
+    if (!el) return;
+    if (el.tagName === 'A' && el.href && /^https:\\/\\//i.test(el.href) && el.hostname !== location.hostname) {
+      var linkLabel = (el.textContent || el.hostname).replace(/\\s+/g, ' ').trim().slice(0, 90);
+      sendEvents([{ type: 'outbound', path: cleanPath, title: title, target: linkLabel, targetHref: el.href.slice(0, 240), category: 'Browser Tools' }], true);
+      return;
+    }
+    var isAction = el.matches('#run, #strip, #btnDiff, #load-sample, [data-preset], [data-export-json], [data-export-artifact], button.button-run, button[type="submit"], a[download]');
+    if (!isAction) return;
+    var rawLbl = (el.getAttribute('data-preset') ? 'Preset: ' : el.hasAttribute('data-export-json') ? 'Export JSON: ' : '') + (el.textContent || el.id || 'Action');
+    var cleanLbl = rawLbl.replace(/\\s+/g, ' ').trim().slice(0, 120);
+    if (cleanLbl) {
+      sendEvents([{ type: 'click', path: cleanPath, title: title, target: cleanLbl, category: 'Browser Tools' }], true);
+    }
+  }, { capture: true, passive: true });
+
+  function flushDwell() {
+    if (flushed) return;
+    if (visStart) { visibleMs += Math.max(0, Date.now() - visStart); visStart = 0; }
+    updateScroll();
+    var sec = Math.min(3600, Math.round(visibleMs / 1000));
+    if (sec < 1 && maxScroll <= 0) return;
+    flushed = true;
+    sendEvents([{ type: 'dwell', path: cleanPath, title: title, dwellSec: sec, scrollPct: maxScroll, category: 'Browser Tools' }], true);
+  }
+
+  document.addEventListener('visibilitychange', function() {
+    if (document.visibilityState === 'hidden') {
+      flushDwell();
+    } else {
+      flushed = false;
+      visStart = Date.now();
+    }
+  });
+  window.addEventListener('pagehide', flushDwell);
+})();`;
+
+function inferDeviceType(uaRaw) {
+  const ua = String(uaRaw || '').toLowerCase();
+  if (!ua) return 'desktop';
+  if (/ipad|tablet|playbook|silk|(android(?!.*mobile))/.test(ua)) return 'tablet';
+  if (/mobi|iphone|ipod|android|blackberry|opera mini|iemobile/.test(ua)) return 'mobile';
+  return 'desktop';
+}
+
+function cleanTelemetryPath(raw) {
+  if (typeof raw !== 'string') return null;
+  const s = raw.split('?')[0].split('#')[0].trim();
+  if (!s.startsWith('/tools') || s.length > 160 || /[\u0000-\u001F<>]/.test(s)) return null;
+  return s;
+}
+
+async function handleTelemetry(request, env) {
+  if (request.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: { allow: 'POST, OPTIONS', 'cache-control': 'no-store' } });
+  }
+  if (request.method !== 'POST') {
+    return json({ error: 'Method not allowed' }, 405);
+  }
+  const origin = request.headers.get('origin');
+  if (origin && !MCP_ALLOWED_ORIGINS.has(origin)) {
+    return json({ error: 'Origin not allowed' }, 403);
+  }
+  const len = Number(request.headers.get('content-length') || 0);
+  if (len > 8_192) {
+    return json({ error: 'Payload too large' }, 413);
+  }
+  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+  const now = Date.now();
+  const win = TEL_RATE.get(ip);
+  if (!win || now > win.reset) {
+    TEL_RATE.set(ip, { count: 1, reset: now + TEL_WINDOW_MS });
+  } else if (++win.count > TEL_LIMIT) {
+    return json({ error: 'Rate limit exceeded' }, 429);
+  }
+  if (!env || !env.INSIGHTS_DB) {
+    return json({ error: 'Analytics store unavailable' }, 503);
+  }
+
+  let body;
+  try {
+    const rawText = await request.text();
+    if (rawText.length > 8_192) return json({ error: 'Payload too large' }, 413);
+    body = JSON.parse(rawText);
+  } catch {
+    return json({ error: 'Invalid JSON' }, 400);
+  }
+
+  const vid = typeof (body && body.vid) === 'string' ? body.vid.trim() : '';
+  if (!/^v_[a-zA-Z0-9_-]{6,48}$/.test(vid)) {
+    return json({ error: 'Invalid visitor id' }, 400);
+  }
+  const rawEvents = Array.isArray(body && body.events) ? body.events.slice(0, 12) : [];
+  if (rawEvents.length === 0) {
+    return json({ error: 'No events' }, 400);
+  }
+
+  const email = cleanEmail(body && body.email);
+  const name = cleanText(body && body.name, 1, 80);
+  const referrer = cleanText(body && body.referrer, 1, 120) || 'direct';
+  const cf = request.cf || {};
+  const countryRaw = String(request.headers.get('cf-ipcountry') || cf.country || '').trim().toUpperCase();
+  const country = countryRaw && countryRaw !== 'XX' && countryRaw !== 'T1' ? countryRaw.slice(0, 8) : null;
+  const cityRaw = String(request.headers.get('cf-ipcity') || cf.city || '').trim();
+  const city = cleanText(cityRaw, 1, 80);
+  const device = inferDeviceType(request.headers.get('user-agent'));
+
+  const validTypes = new Set(['pageview', 'click', 'outbound', 'dwell']);
+  const events = [];
+  let pvInc = 0;
+  let clickInc = 0;
+  let outInc = 0;
+  let dwellInc = 0;
+  let maxScroll = 0;
+
+  for (const ev of rawEvents) {
+    if (!ev || typeof ev !== 'object') continue;
+    const evType = typeof ev.type === 'string' ? ev.type.trim().toLowerCase() : '';
+    const evPath = cleanTelemetryPath(ev.path);
+    if (!validTypes.has(evType) || !evPath) continue;
+    const evTitle = cleanText(ev.title, 1, 140) || evPath;
+    const target = cleanText(ev.target, 1, 120);
+    const rawHref = typeof ev.targetHref === 'string' && /^https:\/\/[^\s"'<>]+$/i.test(ev.targetHref.trim())
+      ? ev.targetHref.trim().slice(0, 240)
+      : null;
+    const dwellSec = Math.max(0, Math.min(3600, Math.round(Number(ev.dwellSec) || 0)));
+    const scrollPct = Math.max(0, Math.min(100, Math.round(Number(ev.scrollPct) || 0)));
+    const category = cleanText(ev.category, 1, 48) || 'Browser Tools';
+
+    if (evType === 'pageview') pvInc += 1;
+    else if (evType === 'click') clickInc += 1;
+    else if (evType === 'outbound') outInc += 1;
+    else if (evType === 'dwell') dwellInc += dwellSec;
+    if (scrollPct > maxScroll) maxScroll = scrollPct;
+
+    events.push({ evType, evPath, evTitle, target, targetHref: rawHref, dwellSec, scrollPct, category });
+  }
+
+  if (events.length === 0) {
+    return json({ error: 'No valid events' }, 400);
+  }
+
+  const profileStmt = env.INSIGHTS_DB.prepare(
+    `INSERT INTO visitor_profiles (
+       vid, email, name, country, city, device, referrer,
+       first_seen_at, last_seen_at, visit_count, page_views,
+       click_count, outbound_clicks, audio_plays, total_dwell_sec,
+       max_scroll_pct, interests_json, top_pages_json, updated_at
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, '{"Browser Tools":1}', '{}', ?)
+     ON CONFLICT(vid) DO UPDATE SET
+       email = COALESCE(excluded.email, visitor_profiles.email),
+       name = COALESCE(excluded.name, visitor_profiles.name),
+       country = COALESCE(excluded.country, visitor_profiles.country),
+       city = COALESCE(excluded.city, visitor_profiles.city),
+       device = excluded.device,
+       last_seen_at = MAX(visitor_profiles.last_seen_at, excluded.last_seen_at),
+       visit_count = visitor_profiles.visit_count + CASE WHEN (excluded.last_seen_at - visitor_profiles.last_seen_at) > 1800000 AND excluded.page_views > 0 THEN 1 ELSE 0 END,
+       page_views = visitor_profiles.page_views + excluded.page_views,
+       click_count = visitor_profiles.click_count + excluded.click_count,
+       outbound_clicks = visitor_profiles.outbound_clicks + excluded.outbound_clicks,
+       total_dwell_sec = visitor_profiles.total_dwell_sec + excluded.total_dwell_sec,
+       max_scroll_pct = MAX(visitor_profiles.max_scroll_pct, excluded.max_scroll_pct),
+       updated_at = excluded.updated_at`,
+  ).bind(
+    vid, email, name, country, city, device, referrer,
+    now, now, pvInc > 0 ? 1 : 0, pvInc,
+    clickInc, outInc, dwellInc, maxScroll, now,
+  );
+
+  const eventStmt = env.INSIGHTS_DB.prepare(
+    `INSERT INTO visitor_events (
+       vid, email, event_type, path, title, section,
+       target, target_href, dwell_sec, scroll_pct, category,
+       country, device, referrer, created_at
+     ) VALUES (?, ?, ?, ?, ?, 'tools', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  );
+
+  const stmts = [
+    profileStmt,
+    ...events.map((e) => eventStmt.bind(
+      vid, email, e.evType, e.evPath, e.evTitle,
+      e.target, e.targetHref, e.dwellSec, e.scrollPct, e.category,
+      country, device, referrer, now,
+    )),
+  ];
+
+  await env.INSIGHTS_DB.batch(stmts);
+  return json({ ok: true, recorded: events.length }, 200);
+}
+
 function geoFromRequest(request) {
   const cf = request.cf || {};
   const city = String(request.headers.get('cf-ipcity') || cf.city || '').trim();
@@ -233,6 +515,23 @@ export default {
       return env.HOME_WORKER.fetch(request);
     }
 
+    /* ---- Universal tools analytics client + ingestion endpoint ---- */
+    if (url.pathname === '/tools/nl-telemetry.js') {
+      if (request.method !== 'GET' && request.method !== 'HEAD') {
+        return new Response('Method Not Allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
+      }
+      const h = new Headers(HEADERS);
+      h.set('content-type', 'text/javascript; charset=utf-8');
+      h.set('cache-control', 'public, max-age=3600');
+      return new Response(request.method === 'HEAD' ? null : TELEMETRY_CLIENT_JS, { status: 200, headers: h });
+    }
+    if (url.pathname === '/tools/api/telemetry') {
+      const telRes = await handleTelemetry(request, env);
+      const h = new Headers(telRes.headers);
+      for (const [k, v] of Object.entries(HEADERS)) h.set(k, v);
+      return new Response(telRes.body, { status: telRes.status, statusText: telRes.statusText, headers: h });
+    }
+
     /* ---- MCP endpoint for AI agents (Model Context Protocol) ---- */
     if (url.pathname === '/tools/mcp' || url.pathname === '/tools/mcp/') {
       const mcpRes = await handleMcp(request);
@@ -265,9 +564,10 @@ export default {
       );
     }
 
-    /* ---- Canonicalize /tools (no trailing slash) -> /tools/ so subpath PWA scope matches ---- */
-    if (url.pathname === '/tools') {
-      return Response.redirect(url.origin + '/tools/' + url.search, 301);
+    /* ---- Retire /tools/ hub UI -> 301 canonical redirect straight to main catalog ---- */
+    if ((request.method === 'GET' || request.method === 'HEAD') &&
+        (url.pathname === '/tools' || url.pathname === '/tools/' || url.pathname === '/tools/index.html')) {
+      return Response.redirect('https://navigatorslab.com/#catalog', 301);
     }
 
     // map pretty paths: /tools/<id> -> /tools/<id>.html (and /tools -> /tools/index.html).
@@ -303,7 +603,7 @@ export default {
         },
       });
     }
-    if (assetPath === '/tools' || assetPath === '') assetPath = '/tools/index.html';
+    if (assetPath === '/tools' || assetPath === '') return Response.redirect('https://navigatorslab.com/#catalog', 301);
     else if (assetPath === '/llms.txt') assetPath = '/tools/llms.txt'; // site-root alias for agents
     else if (assetPath === '/llms-full.txt') assetPath = '/tools/llms-full.txt';
     else if (assetPath === '/status' || assetPath === '/status.html') assetPath = '/tools/status.html';
@@ -358,6 +658,24 @@ export default {
     // text docs (llms.txt, robots, etc.) must declare UTF-8 so agents parse them right
     const ct = headers.get('content-type');
     if (ct && ct.startsWith('text/') && !ct.includes('charset')) headers.set('content-type', ct + '; charset=utf-8');
+    // Auto-inject first-party analytics beacon across ALL current and future /tools/*.html pages
+    if (
+      request.method === 'GET' &&
+      res.status === 200 &&
+      assetPath.startsWith('/tools/') &&
+      assetPath.endsWith('.html') &&
+      typeof HTMLRewriter === 'function'
+    ) {
+      headers.delete('content-length');
+      const baseRes = new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+      return new HTMLRewriter()
+        .on('body', {
+          element(el) {
+            el.append('<script src="/tools/nl-telemetry.js" defer></script>', { html: true });
+          },
+        })
+        .transform(baseRes);
+    }
     return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
   },
 };

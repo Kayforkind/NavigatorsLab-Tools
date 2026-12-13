@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="T134 A11y Tree Diff — WCAG-AAA editorial accessibility tree differ catching stripped accessible names, button-to-generic role demotions, lost aria-expanded states, and tabIndex=-1 keyboard lockouts.">
+  <title>T134 · A11y Tree Diff</title>
+  <link rel="stylesheet" href="./dev/a11ytreediff/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#workbench">Skip to ARIA Tree Workbench</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="https://navigatorslab.com/#catalog" aria-label="Return to NavigatorsLab tools catalog">
+        <span class="brand-mark" aria-hidden="true">NL</span>
+        <span class="brand-copy">
+          <strong>NavigatorsLab Editorial</strong>
+          <small>Standalone Cleanroom Instrument</small>
+        </span>
+      </a>
+
+      <div class="topmeta">
+        <span class="id-chip">T134 · Port 5233</span>
+        <span class="wcag-chip" title="High-contrast daylight editorial palette exceeding WCAG AAA 7:1 text ratio">WCAG-AAA · 17:1</span>
+        <span class="score-chip" aria-label="Audited rating 97 out of 100">
+          <span class="score-label">Audit</span>
+          <strong>97</strong><small>/100</small>
+        </span>
+        <a class="all-link" href="https://navigatorslab.com/#catalog">All tools <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="kicker">
+          <span>Specification T134</span>
+          <span class="kicker-sep" aria-hidden="true">/</span>
+          <span>Testing &amp; QA</span>
+          <span class="kicker-sep" aria-hidden="true">/</span>
+          <span>WAI-ARIA Semantic Differ</span>
+        </p>
+        <h1 id="page-title">A11y Tree Diff</h1>
+        <p class="lede">Icon-only refactors and <code>&lt;div&gt;</code>-button rewrites look identical in pixel screenshots while completely blinding screen readers and keyboard users. Diff WAI-ARIA control trees across builds to catch stripped accessible names, role demotions, dropped disclosure states, and <code>tabIndex=-1</code> focus lockouts.</p>
+
+        <ul class="hero-spec-strip" aria-label="Specification highlights">
+          <li><span class="spec-dot spec-dot-cobalt" aria-hidden="true"></span>WCAG 4.1.2 Name, Role, Value</li>
+          <li><span class="spec-dot spec-dot-cobalt" aria-hidden="true"></span>WCAG 2.1.1 Keyboard</li>
+          <li><span class="spec-dot spec-dot-emerald" aria-hidden="true"></span>100% Local &amp; Offline · Strict CSP</li>
+        </ul>
+      </div>
+
+      <figure class="hero-figure">
+        <svg class="hero-svg" viewBox="0 0 500 276" role="img" aria-labelledby="hero-svg-title hero-svg-desc">
+          <title id="hero-svg-title">Accessibility Tree Regression Blueprint</title>
+          <desc id="hero-svg-desc">Comparison of a Baseline button node announcing Complete 49 Dollar Payment with tabIndex 0 against a Candidate generic node that is silent and locked out at tabIndex minus 1.</desc>
+
+          <rect x="1" y="1" width="498" height="274" rx="6" fill="#fcfaf5" stroke="#dcd5c5" stroke-width="1.5"/>
+          <g stroke="#efeade" stroke-width="1">
+            <line x1="1" y1="68" x2="499" y2="68"/>
+            <line x1="1" y1="138" x2="499" y2="138"/>
+            <line x1="1" y1="208" x2="499" y2="208"/>
+            <line x1="125" y1="36" x2="125" y2="238"/>
+            <line x1="250" y1="36" x2="250" y2="238"/>
+            <line x1="375" y1="36" x2="375" y2="238"/>
+          </g>
+
+          <text x="18" y="24" fill="#434952" font-family="Consolas, monospace" font-size="9.5" font-weight="700" letter-spacing="1.1">FIG 01 · SEMANTIC ACCESSIBILITY TREE</text>
+          <text x="482" y="24" text-anchor="end" fill="#1e40af" font-family="Consolas, monospace" font-size="9.5" font-weight="700">PIXEL DIFF: 0.0%</text>
+          <line x1="18" y1="34" x2="482" y2="34" stroke="#dcd5c5" stroke-width="1"/>
+
+          <rect x="186" y="42" width="128" height="22" rx="4" fill="#ffffff" stroke="#111315" stroke-width="1.4"/>
+          <text x="250" y="56.5" text-anchor="middle" fill="#111315" font-family="Consolas, monospace" font-size="10" font-weight="700">document → main</text>
+
+          <path d="M250 64 V78 M124 78 H376 M124 78 V92 M376 78 V92" fill="none" stroke="#434952" stroke-width="1.4"/>
+          <circle cx="124" cy="92" r="3" fill="#047857"/>
+          <circle cx="376" cy="92" r="3" fill="#b91c1c"/>
+
+          <g>
+            <rect x="18" y="92" width="212" height="134" rx="5" fill="#ffffff" stroke="#047857" stroke-width="1.5"/>
+            <path d="M23 92 H225 A5 5 0 0 1 230 97 V116 H18 V97 A5 5 0 0 1 23 92 Z" fill="#ecfdf5"/>
+            <line x1="18" y1="116" x2="230" y2="116" stroke="#a7f3d0" stroke-width="1"/>
+            <text x="28" y="107.5" fill="#065f46" font-family="Consolas, monospace" font-size="9.5" font-weight="700" letter-spacing="0.6">BASELINE · VERIFIED</text>
+
+            <text x="28" y="135" fill="#111315" font-family="Consolas, monospace" font-size="11" font-weight="700">#pay-cta</text>
+            <rect x="108" y="122" width="112" height="19" rx="3" fill="#eff6ff" stroke="#bfdbfe"/>
+            <text x="164" y="135" text-anchor="middle" fill="#1e40af" font-family="Consolas, monospace" font-size="9.5" font-weight="700">role=&quot;button&quot;</text>
+
+            <rect x="28" y="148" width="192" height="40" rx="4" fill="#f7f4ec" stroke="#dcd5c5"/>
+            <text x="36" y="161" fill="#434952" font-family="Consolas, monospace" font-size="8" font-weight="700" letter-spacing="0.5">SPEECH · VOICEOVER / NVDA</text>
+            <text x="36" y="178" fill="#111315" font-family="Segoe UI, system-ui, sans-serif" font-size="10.5" font-weight="700">&quot;Complete $49 Payment, button&quot;</text>
+
+            <rect x="28" y="196" width="134" height="20" rx="3" fill="#ecfdf5" stroke="#a7f3d0"/>
+            <text x="95" y="209.5" text-anchor="middle" fill="#065f46" font-family="Consolas, monospace" font-size="9" font-weight="700">TAB 0 · REACHABLE</text>
+          </g>
+
+          <g>
+            <circle cx="250" cy="158" r="14" fill="#1d4ed8"/>
+            <path d="M244 158 H256 M252 153 L257 158 L252 163" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+
+          <g>
+            <rect x="270" y="92" width="212" height="134" rx="5" fill="#ffffff" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="5 3"/>
+            <path d="M275 92 H477 A5 5 0 0 1 482 97 V116 H270 V97 A5 5 0 0 1 275 92 Z" fill="#fef2f2"/>
+            <line x1="270" y1="116" x2="482" y2="116" stroke="#fecaca" stroke-width="1"/>
+            <text x="280" y="107.5" fill="#991b1b" font-family="Consolas, monospace" font-size="9.5" font-weight="700" letter-spacing="0.6">CANDIDATE · BLOCKED</text>
+
+            <text x="280" y="135" fill="#111315" font-family="Consolas, monospace" font-size="11" font-weight="700">#pay-cta</text>
+            <rect x="358" y="122" width="114" height="19" rx="3" fill="#fef2f2" stroke="#fecaca"/>
+            <text x="415" y="135" text-anchor="middle" fill="#991b1b" font-family="Consolas, monospace" font-size="9.5" font-weight="700">role=&quot;generic&quot;</text>
+
+            <rect x="280" y="148" width="192" height="40" rx="4" fill="#fef2f2" stroke="#fecaca"/>
+            <text x="288" y="161" fill="#991b1b" font-family="Consolas, monospace" font-size="8" font-weight="700" letter-spacing="0.5">SPEECH · REGRESSION ALERT</text>
+            <text x="288" y="178" fill="#991b1b" font-family="Segoe UI, system-ui, sans-serif" font-size="10.5" font-weight="700">SILENT — generic, unlabeled</text>
+
+            <rect x="280" y="196" width="144" height="20" rx="3" fill="#fef2f2" stroke="#fecaca"/>
+            <text x="352" y="209.5" text-anchor="middle" fill="#991b1b" font-family="Consolas, monospace" font-size="9" font-weight="700">⊘ TAB -1 · LOCKED OUT</text>
+          </g>
+
+          <line x1="18" y1="240" x2="482" y2="240" stroke="#dcd5c5" stroke-width="1"/>
+          <text x="18" y="258" fill="#991b1b" font-family="Consolas, monospace" font-size="9.5" font-weight="700">WCAG 4.1.2 · ROLE &amp; NAME STRIPPED</text>
+          <text x="482" y="258" text-anchor="end" fill="#854d0e" font-family="Consolas, monospace" font-size="9.5" font-weight="700">WCAG 2.1.1 · KEYBOARD LOCKOUT</text>
+        </svg>
+        <figcaption class="hero-caption">Semantic accessibility tree diffs expose hidden regressions missed by pixel visual snapshots.</figcaption>
+      </figure>
+    </section>
+
+    <section class="workbench" id="workbench" aria-labelledby="workbench-title">
+      <div class="panel-head">
+        <div class="panel-head-copy">
+          <p class="eyebrow">Step 01 · Dual-Pane ARIA Tree Input</p>
+          <h2 id="workbench-title">Baseline vs Candidate ARIA Tree</h2>
+          <p class="schema-hint">Pipe-delimited control syntax: <code>nodeId | role | accessibleName | states | tabIndex</code></p>
+        </div>
+        <div class="actions">
+          <button class="button button-quiet" id="load-sample" type="button">Load sample <span aria-hidden="true">↺</span></button>
+          <button class="button button-quiet" id="clear" type="button">Clear</button>
+        </div>
+      </div>
+
+      <div class="preset-bar" id="preset-bar" aria-label="Scenario presets"></div>
+
+      <div id="fields" class="fields"></div>
+
+      <div class="run-row">
+        <button class="button button-run" id="run" type="button">Run A11y Tree Diff <span aria-hidden="true">→</span></button>
+        <p class="run-note"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> · deterministic local engine · zero network calls</p>
+      </div>
+
+      <div class="status" id="status" role="status" aria-live="polite">Initializing seeded accessibility tree sample…</div>
+
+      <section class="result" id="result" aria-label="Semantic accessibility diff result">
+        <div class="empty-result">
+          <span class="empty-mark" aria-hidden="true">◇</span>
+          <h2>Ready to inspect WAI-ARIA trees.</h2>
+          <p>Choose a scenario preset or paste Baseline and Candidate accessibility trees above.</p>
+        </div>
+      </section>
+    </section>
+
+    <section class="editorial-notes" aria-label="Methodology and audit coverage">
+      <article class="note-card">
+        <p class="eyebrow">01 · Blind Spot</p>
+        <h3>Why Pixel Visual Regression Fails</h3>
+        <p>Replacing a semantic <code>&lt;button&gt;</code> with a styled <code>&lt;div&gt;</code> or dropping an icon button&apos;s <code>aria-label</code> yields a 0.0% pixel diff while breaking screen-reader speech and keyboard Tab reachability.</p>
+      </article>
+
+      <article class="note-card">
+        <p class="eyebrow">02 · Verification Protocol</p>
+        <h3>Four-Stage Semantic Check</h3>
+        <ol class="steps">
+          <li>Paste or export Baseline and Candidate nodes (<code>id|role|name|states|tabIndex</code>).</li>
+          <li>Match interactive controls across builds by stable <code>nodeId</code>.</li>
+          <li>Block stripped accessible names, role demotions, lost <code>aria-expanded</code>, and <code>tabIndex=-1</code> lockouts.</li>
+          <li>Export the deterministic WCAG 4.1.2 / 2.1.1 JSON audit receipt.</li>
+        </ol>
+      </article>
+
+      <article class="note-card">
+        <p class="eyebrow">03 · Engine Guarantees</p>
+        <h3>Bespoke Audit Capabilities</h3>
+        <div class="cap-list">
+          <span class="badge-tag">Interactive Name-Loss Blocker</span>
+          <span class="badge-tag">Role Demotion Detector</span>
+          <span class="badge-tag">TabIndex Keyboard Lockout Guard</span>
+          <span class="badge-tag">ARIA State Regression Table</span>
+        </div>
+        <p class="local-guarantee"><strong>100% Cleanroom Local Execution.</strong> Zero external requests, zero telemetry, zero dependencies.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>T134 · A11y Tree Diff (v3.0)</span>
+      <span>WCAG-AAA Editorial Accessibility Blueprint · Standalone Cleanroom Verified</span>
+      <a href="https://navigatorslab.com/#catalog">← NavigatorsLab Catalog</a>
+    </div>
+  </footer>
+
+  <script src="./dev/a11ytreediff/logic.js"></script>
+  <script src="./dev/a11ytreediff/app.js"></script>
+</body>
+</html>

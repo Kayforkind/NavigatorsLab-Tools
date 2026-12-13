@@ -9,7 +9,7 @@ describe("Zero-Fee Firefox AMO & Microsoft Edge MV3 Extension", () => {
       expect(m.permissions).toEqual(["contextMenus"]);
       expect(m.host_permissions).toBeUndefined();
       expect(m.optional_host_permissions).toBeUndefined();
-      expect(m.homepage_url).toBe("https://navigatorslab.com/tools/");
+      expect(m.homepage_url).toBe("https://navigatorslab.com/");
     }
   });
 

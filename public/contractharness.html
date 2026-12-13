@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="T131 Contract Harness — Swiss International Protocol Spec Studio for brokerless Consumer-Provider JSON contract verification.">
+  <title>T131 · Contract Harness</title>
+  <link rel="stylesheet" href="./dev/contractharness/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="https://navigatorslab.com/#catalog" aria-label="Back to NavigatorsLab catalog">
+        <span class="brand-id">T131</span>
+        <span class="brand-copy">
+          <strong>Contract Harness</strong>
+          <small>Protocol Spec Studio · NavigatorsLab</small>
+        </span>
+      </a>
+      <div class="topmeta">
+        <span class="meta-cell meta-port">PORT 5230</span>
+        <span class="meta-cell meta-score" aria-label="Audited score 96 out of 100">
+          <span class="meta-label">AUDIT</span>
+          <strong>96/100</strong>
+        </span>
+        <span class="meta-cell meta-local">
+          <span class="local-dot" aria-hidden="true"></span>
+          <span>100% LOCAL</span>
+        </span>
+        <a class="all-link" href="https://navigatorslab.com/#catalog"><span aria-hidden="true">←</span> All Tools</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-label="Tool specification header">
+      <div class="hero-main">
+        <p class="kicker">
+          <span class="kicker-box" aria-hidden="true"></span>
+          <span>TESTING &amp; QA</span>
+          <span class="sep" aria-hidden="true">/</span>
+          <span>T131</span>
+          <span class="sep" aria-hidden="true">/</span>
+          <span>BROKERLESS CONSUMER-PROVIDER VERIFIER</span>
+        </p>
+        <h1>Contract Harness</h1>
+        <p class="lede">Verifies consumer field, wire-type, enum, and HTTP status expectations directly against provider contracts locally—zero hosted Pact broker, zero cloud tokens.</p>
+        <div class="cap-strip" aria-label="Core capabilities">
+          <span class="cap-pill">Brokerless JSON Diff</span>
+          <span class="cap-pill">Dropped Field Guard</span>
+          <span class="cap-pill">Wire Type Mutation</span>
+          <span class="cap-pill">Enum Narrowing Check</span>
+        </div>
+      </div>
+
+      <aside class="hero-visual" aria-label="Protocol bridge diagram and audited rating">
+        <div class="hero-glyph-frame">
+          <div class="glyph-caption">
+            <span>FIG 131.A</span>
+            <span>WIRE COMPATIBILITY BRIDGE</span>
+          </div>
+          <svg class="protocol-svg" viewBox="0 0 340 148" role="img" aria-label="Swiss schematic diagram of Consumer to Provider wire contract verification">
+            <rect x="0.5" y="0.5" width="339" height="147" fill="#ffffff" stroke="#d4d4d8" stroke-width="1" />
+            <line x1="114" y1="0" x2="114" y2="148" stroke="#f4f4f5" stroke-width="1" />
+            <line x1="226" y1="0" x2="226" y2="148" stroke="#f4f4f5" stroke-width="1" />
+
+            <!-- Consumer column -->
+            <rect x="14" y="16" width="88" height="116" fill="#fafafa" stroke="#18181b" stroke-width="1.25" />
+            <rect x="14" y="16" width="88" height="22" fill="#2563eb" />
+            <text x="22" y="30" fill="#ffffff" font-family="Consolas, monospace" font-size="9" font-weight="700" letter-spacing="0.8">CONSUMER</text>
+            <rect x="22" y="48" width="72" height="18" fill="#ffffff" stroke="#d4d4d8" stroke-width="1" />
+            <text x="27" y="60" fill="#0a0a0c" font-family="Consolas, monospace" font-size="8.5">status:201</text>
+            <rect x="22" y="74" width="72" height="18" fill="#fff1f2" stroke="#e11d48" stroke-width="1" />
+            <text x="27" y="86" fill="#0a0a0c" font-family="Consolas, monospace" font-size="8.5">cents:num</text>
+            <rect x="22" y="100" width="72" height="18" fill="#ecfdf5" stroke="#059669" stroke-width="1" />
+            <text x="27" y="112" fill="#0a0a0c" font-family="Consolas, monospace" font-size="8.5">state:enum</text>
+
+            <!-- Provider column -->
+            <rect x="238" y="16" width="88" height="116" fill="#fafafa" stroke="#18181b" stroke-width="1.25" />
+            <rect x="238" y="16" width="88" height="22" fill="#0a0a0c" />
+            <text x="246" y="30" fill="#ffffff" font-family="Consolas, monospace" font-size="9" font-weight="700" letter-spacing="0.8">PROVIDER</text>
+            <rect x="246" y="48" width="72" height="18" fill="#fffbeb" stroke="#d97706" stroke-width="1" />
+            <text x="251" y="60" fill="#0a0a0c" font-family="Consolas, monospace" font-size="8.5">status:200</text>
+            <rect x="246" y="74" width="72" height="18" fill="#fff1f2" stroke="#e11d48" stroke-width="1" />
+            <text x="251" y="86" fill="#e11d48" font-family="Consolas, monospace" font-size="8.5" font-weight="700">cents:str</text>
+            <rect x="246" y="100" width="72" height="18" fill="#ecfdf5" stroke="#059669" stroke-width="1" />
+            <text x="251" y="112" fill="#059669" font-family="Consolas, monospace" font-size="8.5" font-weight="700">+traceId</text>
+
+            <!-- Wire 1: Amber Drift -->
+            <line x1="102" y1="57" x2="238" y2="57" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4 3" />
+            <rect x="145" y="48" width="50" height="18" fill="#fffbeb" stroke="#d97706" stroke-width="1" />
+            <text x="170" y="60" text-anchor="middle" fill="#b45309" font-family="Consolas, monospace" font-size="8" font-weight="700">DRIFT</text>
+
+            <!-- Wire 2: Magenta Break -->
+            <line x1="102" y1="83" x2="144" y2="83" stroke="#e11d48" stroke-width="1.75" />
+            <line x1="196" y1="83" x2="238" y2="83" stroke="#e11d48" stroke-width="1.75" />
+            <rect x="142" y="74" width="56" height="18" fill="#e11d48" />
+            <text x="170" y="86" text-anchor="middle" fill="#ffffff" font-family="Consolas, monospace" font-size="8" font-weight="700">✕ BREAK</text>
+
+            <!-- Wire 3: Mint OK -->
+            <line x1="102" y1="109" x2="238" y2="109" stroke="#059669" stroke-width="1.5" />
+            <rect x="148" y="100" width="44" height="18" fill="#ecfdf5" stroke="#059669" stroke-width="1" />
+            <text x="170" y="112" text-anchor="middle" fill="#047857" font-family="Consolas, monospace" font-size="8" font-weight="700">✓ OK</text>
+
+            <!-- Endpoint nodes -->
+            <circle cx="102" cy="57" r="2.5" fill="#d97706" />
+            <circle cx="238" cy="57" r="2.5" fill="#d97706" />
+            <circle cx="102" cy="83" r="2.5" fill="#e11d48" />
+            <circle cx="238" cy="83" r="2.5" fill="#e11d48" />
+            <circle cx="102" cy="109" r="2.5" fill="#059669" />
+            <circle cx="238" cy="109" r="2.5" fill="#059669" />
+          </svg>
+        </div>
+        <div class="hero-score-plate">
+          <div class="score-meta">
+            <span class="eyebrow-tight">SPECIFICATION INDEX</span>
+            <span class="score-sub">CLEANROOM V3.0 · DETERMINISTIC</span>
+          </div>
+          <div class="score-numeral" aria-label="Audited rating 96 out of 100">
+            <strong>96</strong><small>/100</small>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="workbench" aria-labelledby="workbench-title">
+      <div class="panel-head">
+        <div class="panel-head-copy">
+          <p class="eyebrow">01 // DUAL CONTRACT SPECIFICATION EDITOR</p>
+          <h2 id="workbench-title">Consumer Contract JSON vs Provider Schema JSON</h2>
+        </div>
+        <div class="actions">
+          <button class="button button-quiet" id="format-json" type="button">Format JSON</button>
+          <button class="button button-quiet" id="load-sample" type="button">Load sample ↺</button>
+          <button class="button button-quiet" id="clear" type="button">Clear</button>
+        </div>
+      </div>
+
+      <div class="preset-bar" id="preset-bar" aria-label="Contract verification scenario presets"></div>
+
+      <div id="fields" class="fields"></div>
+
+      <div class="run-row">
+        <button class="button button-run" id="run" type="button">Verify Wire Contract <span aria-hidden="true">→</span></button>
+        <p class="run-note"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> · deterministic local engine · zero network calls</p>
+      </div>
+
+      <div class="status" id="status" role="status" aria-live="polite">Initializing contract verification harness…</div>
+
+      <section class="result" id="result" aria-label="Contract verification result">
+        <div class="empty-result">
+          <span class="empty-mark" aria-hidden="true">◇</span>
+          <h2>Ready for contract diff.</h2>
+          <p>Select a scenario preset or paste Consumer and Provider JSON contracts to verify compatibility.</p>
+        </div>
+      </section>
+    </section>
+
+    <section class="spec-grid" aria-label="Architecture and workflow specification">
+      <article class="spec-cell">
+        <p class="eyebrow">02 // THE PROBLEM</p>
+        <h3>Silent Cross-Repo Breakage</h3>
+        <p>Backend response renames, wire-type mutations, and enum removals ship green in isolated service repos and crash consumers in production.</p>
+      </article>
+      <article class="spec-cell">
+        <p class="eyebrow">03 // WHY EXISTING TOOLS MISS IT</p>
+        <h3>Zero Broker Plumbing</h3>
+        <p>Hosted contract brokers require SaaS credentials, webhooks, and CI token plumbing across repositories. T131 runs 100% locally in a single cleanroom view.</p>
+      </article>
+      <article class="spec-cell spec-cell-wide">
+        <p class="eyebrow">04 // VERIFICATION PROTOCOL</p>
+        <ol class="steps">
+          <li>Paste Consumer contract expectations JSON on the left pane.</li>
+          <li>Paste Provider endpoint schema/payload JSON on the right pane.</li>
+          <li>Audit every status code, response type, required request key, and enum variant across the Wire Bridge.</li>
+          <li>Copy the PR diff summary or export the signed JSON receipt before deploy.</li>
+        </ol>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>T131 · Contract Harness (v3.0)</span>
+      <span>Standalone Cleanroom Verified · No Network · Zero Dependencies</span>
+      <a href="https://navigatorslab.com/#catalog">NavigatorsLab Catalog</a>
+    </div>
+  </footer>
+
+  <script src="./dev/contractharness/logic.js"></script>
+  <script src="./dev/contractharness/app.js"></script>
+</body>
+</html>

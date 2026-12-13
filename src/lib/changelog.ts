@@ -1,7 +1,7 @@
 /* In-app changelog: versions newest-first. Bump VERSION when shipping user-visible
  * changes; returning users get a "what's new" toast listing entries newer than
  * the last version they saw. localStorage only — no analytics, as always. */
-export const VERSION = '1.9.0';
+export const VERSION = '2.0.0';
 
 interface Entry {
   version: string;
@@ -10,6 +10,14 @@ interface Entry {
 }
 
 export const CHANGELOG: Entry[] = [
+  {
+    version: '2.0.0',
+    date: 'December 2026',
+    items: [
+      '🧪 New: Six Testing & QA cleanroom sandboxes added — Playwright Trace Forensics, A11y Tree Diff, Webhook & Idempotency Harness, Migration Rig, Contract Harness, and Flake Radar',
+      '🧭 Unified Catalog: Browsing moves directly to navigatorslab.com/#catalog while every tool keeps its dedicated standalone page, telemetry, and MCP support',
+    ],
+  },
   {
     version: '1.9.0',
     date: 'September 2026',

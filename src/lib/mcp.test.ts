@@ -137,6 +137,12 @@ describe('resolveToolAlias (pretty URLs)', () => {
     expect(resolveToolAlias('PDF-Pages')).toBe('pdfpages');
     expect(resolveToolAlias('e-sign-pad')).toBe('sign');
     expect(resolveToolAlias('receipt-ocr')).toBe('ocr');
+    expect(resolveToolAlias('Playwright-Trace-Forensics')).toBe('playwrighttrace');
+    expect(resolveToolAlias('A11y-Tree-Diff')).toBe('a11ytreediff');
+    expect(resolveToolAlias('Webhook-Idempotency')).toBe('webhookharness');
+    expect(resolveToolAlias('Migration-Rig')).toBe('migrationrig');
+    expect(resolveToolAlias('Contract-Harness')).toBe('contractharness');
+    expect(resolveToolAlias('Flake-Radar')).toBe('flakeradar');
   });
   it('rejects unknown paths so real files still resolve', async () => {
     const { resolveToolAlias } = await import('./mcp');

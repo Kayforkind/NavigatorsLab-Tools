@@ -1,6 +1,6 @@
 # NavigatorsLab Tools — full agent documentation
 
-> Twenty-three free, open-source (MIT) projects — fifteen in-browser file utilities, Reimagine (the HTML redesign engine), PDF Studio (the full client-side PDF editor), and six developer projects (Design Health, Skill Slice, liecatchers, Book Guide MCP, Data Insights, Iron Axe: Legacy). Zero uploads, zero accounts, zero tracking — files are processed on the user's device and never sent to any server. This page is the complete guide for AI agents and automation.
+> Twenty-nine free, open-source (MIT) projects — 16 in-browser file utilities, 6 Testing & QA cleanroom sandboxes (Playwright Trace Forensics, A11y Tree Diff, Webhook & Idempotency Harness, Migration Rig, Contract Harness, Flake Radar), Reimagine, PDF Studio, Insights, Predictions, and developer CLIs. Full catalog: https://navigatorslab.com/#catalog. Zero uploads, zero accounts, zero tracking — files are processed on the user's device and never sent to any server. This page is the complete guide for AI agents and automation.
 
 ## Architecture (what an agent must know)
 

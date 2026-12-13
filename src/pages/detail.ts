@@ -32,6 +32,7 @@ interface Tool {
   video?: string;
   poster?: string;
   videoDuration?: string;
+  silentDemo?: boolean;
   guideSteps?: GuideStep[];
   guideControls?: GuideControl[];
   guideProTips?: string[];
@@ -66,7 +67,7 @@ function fmtMd(s: string): string {
 
 function metaCard(tool: Tool): string {
   const chips: string[] = [];
-  if (tool.catLabel) chips.push(`<a href="./index.html" class="pill">${esc(tool.catLabel)}</a>`);
+  if (tool.catLabel) chips.push(`<a href="https://navigatorslab.com/#catalog" class="pill">${esc(tool.catLabel)}</a>`);
   chips.push(tool.kind === 'local'
     ? '<span class="pill">💻 runs on your machine</span>'
     : '<span class="pill">🔒 runs in your browser</span>');
@@ -240,8 +241,8 @@ function poster(tool: Tool): string {
     <div class="panel" style="padding:16px;margin-bottom:22px;border-color:rgba(45,212,191,.45);background:linear-gradient(180deg,#0f172a,#090e1a)">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
         <div>
-          <span class="pill ok" style="margin-right:8px">🔊 NARRATED LIVE USAGE TUTORIAL (${esc(tool.videoDuration ?? '30s')})</span>
-          <b style="font-size:15px;color:#f8fafc">Watch How to Use ${esc(tool.name)} Step-by-Step (With Voiceover &amp; Captions)</b>
+          <span class="pill ok" style="margin-right:8px">${tool.silentDemo ? '🎬 SILENT LIVE UI WALKTHROUGH' : '🔊 NARRATED LIVE USAGE TUTORIAL'} (${esc(tool.videoDuration ?? '30s')})</span>
+          <b style="font-size:15px;color:#f8fafc">Watch How to Use ${esc(tool.name)} Step-by-Step ${tool.silentDemo ? '(Automated Browser Capture)' : '(With Voiceover &amp; Captions)'}</b>
         </div>
         <a href="${vidSrc}" download style="font-size:12.5px;color:#38bdf8;font-weight:600">⬇ Download Tutorial MP4</a>
       </div>

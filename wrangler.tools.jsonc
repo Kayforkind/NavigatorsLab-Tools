@@ -23,6 +23,13 @@
   "kv_namespaces": [
     { "binding": "STORE_KV", "id": "dfa08252e1d94c1ca98985dfb89bc1f7" }
   ],
+  "d1_databases": [
+    {
+      "binding": "INSIGHTS_DB",
+      "database_name": "navigators-insights-db",
+      "database_id": "0cd546bc-f2ec-404a-b598-16d47bdeb192"
+    }
+  ],
   "services": [
     { "binding": "HOME_WORKER", "service": "navigatorslab-home" }
   ],
@@ -72,6 +79,18 @@
     { "pattern": "navigatorslab.com/printprep*", "zone_name": "navigatorslab.com" },
     { "pattern": "navigatorslab.com/pdfpages*", "zone_name": "navigatorslab.com" },
     { "pattern": "navigatorslab.com/textdiff*", "zone_name": "navigatorslab.com" },
-    { "pattern": "navigatorslab.com/textstats*", "zone_name": "navigatorslab.com" }
+    { "pattern": "navigatorslab.com/textstats*", "zone_name": "navigatorslab.com" },
+    { "pattern": "navigatorslab.com/Playwright-Trace-Forensics*", "zone_name": "navigatorslab.com" },
+    { "pattern": "navigatorslab.com/A11y-Tree-Diff*", "zone_name": "navigatorslab.com" },
+    { "pattern": "navigatorslab.com/Webhook-Idempotency*", "zone_name": "navigatorslab.com" },
+    { "pattern": "navigatorslab.com/Migration-Rig*", "zone_name": "navigatorslab.com" },
+    { "pattern": "navigatorslab.com/Contract-Harness*", "zone_name": "navigatorslab.com" },
+    { "pattern": "navigatorslab.com/Flake-Radar*", "zone_name": "navigatorslab.com" },
+    { "pattern": "navigatorslab.com/playwrighttrace*", "zone_name": "navigatorslab.com" },
+    { "pattern": "navigatorslab.com/a11ytreediff*", "zone_name": "navigatorslab.com" },
+    { "pattern": "navigatorslab.com/webhookharness*", "zone_name": "navigatorslab.com" },
+    { "pattern": "navigatorslab.com/migrationrig*", "zone_name": "navigatorslab.com" },
+    { "pattern": "navigatorslab.com/contractharness*", "zone_name": "navigatorslab.com" },
+    { "pattern": "navigatorslab.com/flakeradar*", "zone_name": "navigatorslab.com" }
   ]
 }

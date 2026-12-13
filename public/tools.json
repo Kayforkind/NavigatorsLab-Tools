@@ -2204,5 +2204,570 @@
     ],
     "guideSpecs": "Repo: `Kayforkind/iron-axe-legacy` · Engine: Godot 4.3+ (GDScript) · License: MIT (100% original IP)",
     "videoDuration": "41s"
+  },
+  {
+    "id": "playwrighttrace",
+    "icon": "🛰️",
+    "name": "Playwright Trace Forensics",
+    "tagline": "Pinpoint pre-hydration dead clicks, brittle selectors & 5xx trace waterfalls locally",
+    "detail": "Scores locator resilience (ARIA getByRole vs brittle CSS/XPath), detects pre-hydration dead clicks, flags hardcoded waitForTimeout steps, and surfaces 5xx waterfall faults. Free, MIT open source, 100% in-browser with zero uploads.",
+    "category": "dev",
+    "keywords": "playwright cypress e2e-testing qa-tools trace-analyzer aria hydration navigatorslab-tools client-side offline-first zero-dependencies mit-license",
+    "repo": "https://github.com/Kayforkind/NavigatorsLab-Playwright-Trace-Forensics",
+    "about": "E2E tests click buttons 12ms before React hydration binds listeners or rely on `.css-89af2 > button:nth-child(2)` selectors that shatter on minor CSS edits. Scores locator resilience (ARIA getByRole vs brittle CSS/XPath), detects pre-hydration dead clicks, flags hardcoded waitForTimeout steps, and surfaces 5xx waterfall faults. Runs 100% locally in your browser tab under strict CSP with zero server calls and deterministic receipt export.",
+    "features": [
+      "Locator Fragility Scorer",
+      "Pre-Hydration Dead-Click Detector",
+      "API Waterfall 5xx Correlator",
+      "Role-Based Locator Rewriter"
+    ],
+    "howto": [
+      "Load a Playwright / Cypress Step Trace (JSON)",
+      "Run Trace Forensics & Inspect the Step Waterfall",
+      "Copy Suggested ARIA `getByRole(...)` Rewrites",
+      "Filter Findings & Export Signed JSON Receipt"
+    ],
+    "tech": "Zero-dependency UMD deterministic engine (logic.js) + custom interactive visualization (Forensic Flight-Recorder Lab (Dark Avionics Slate & Phosphor Cyan)). Cleanroom headless Chromium E2E verified (97/100).",
+    "goodFor": "Frontend, backend, QA, and DevOps engineers shipping production web apps and APIs.",
+    "catLabel": "Dev & QA",
+    "engine": "Browser E2E Selector Fragility & Hydration-Race Analyzer",
+    "verified": "Headless Chromium E2E verified (97/100) · zero network calls · MIT open source",
+    "page": "https://navigatorslab.com/tools/playwrighttrace.html",
+    "pretty": "Playwright-Trace-Forensics",
+    "exampleInput": "checkout-e2e-trace.json (3 steps)",
+    "exampleInputDetail": "Step 2 clicks `div.css-89af2 > button:nth-child(2)` with `hydrated: false` & 1 console error; Step 3 runs a hardcoded `waitForTimeout(3000)` hitting HTTP 502.",
+    "exampleEngine": "Deterministic Playwright trace parser scores locator fragility, detects pre-hydration dead clicks, maps semantic `getByRole()` rewrites, and correlates 5xx faults.",
+    "exampleOutput": "Interactive Waterfall + Copyable `getByRole` Rewrites + Signed JSON Receipt",
+    "exampleOutputDetail": "Case Gate: Blocked · 1 Hydration Race · 1 Brittle Locator · 2 5xx/JS Faults · Suggested fix: `page.getByRole(\"button\", { name: \"Pay Now\" })`.",
+    "sampleOutputCode": "GATE: BLOCKED | DEAD CLICK: Step 2 (hydrated=false) | REWRITE: page.getByRole('button', { name: 'Pay Now' }) | SLEEP: 3000ms (HTTP 502)",
+    "video": "./videos/playwrighttrace.mp4",
+    "poster": "./shots/playwrighttrace.jpg",
+    "guideSteps": [
+      {
+        "title": "Step 1: Load a Playwright / Cypress Step Trace (JSON)",
+        "ui": "Trace Deck (#fields) or Local File Import",
+        "narration": "Paste your JSON trace array (`step`, `action`, `selector`, `hydrated`, `durationMs`, `httpStatus`, `consoleErrors`), click **Import local JSON**, or load one of the built-in presets in `#preset-bar`.",
+        "guide": "Paste your JSON trace array (`step`, `action`, `selector`, `hydrated`, `durationMs`, `httpStatus`, `consoleErrors`), click **Import local JSON**, or load one of the built-in presets in `#preset-bar`.",
+        "result": "Trace entries validate locally in browser memory with zero network calls."
+      },
+      {
+        "title": "Step 2: Run Trace Forensics & Inspect the Step Waterfall",
+        "ui": "Run Button (#run / Ctrl+Enter) & Flight-Recorder Waterfall",
+        "narration": "Click **Run Trace Forensics** (or press `Ctrl+Enter`). Inspect proportional `durationMs` bars, pulsing `UNHYDRATED DEAD CLICK` pills, caution-striped `FIXED SLEEP` bars, and `HTTP 502` markers.",
+        "guide": "Click **Run Trace Forensics** (or press `Ctrl+Enter`). Inspect proportional `durationMs` bars, pulsing `UNHYDRATED DEAD CLICK` pills, caution-striped `FIXED SLEEP` bars, and `HTTP 502` markers.",
+        "result": "Every timing bottleneck, hydration race, and runtime error is isolated deterministically."
+      },
+      {
+        "title": "Step 3: Copy Suggested ARIA `getByRole(...)` Rewrites",
+        "ui": "Locator Rewrite Inspector & Copy Rewrite Button",
+        "narration": "Review fragile CSS/XPath selectors mapped to resilient semantic `getByRole()` + `expect(target).toBeEnabled()` guards, then click **Copy Rewrite** or click any step row to filter findings.",
+        "guide": "Review fragile CSS/XPath selectors mapped to resilient semantic `getByRole()` + `expect(target).toBeEnabled()` guards, then click **Copy Rewrite** or click any step row to filter findings.",
+        "result": "Drop-in resilient Playwright test code ready for your PR."
+      },
+      {
+        "title": "Step 4: Filter Findings & Export Signed JSON Receipt",
+        "ui": "Severity Chips & Export JSON (#result [data-export-json])",
+        "narration": "Filter by `CRITICAL`, `HIGH`, `MEDIUM`, or `LOW`, then click **Export JSON** to download a deterministic `t142-receipt.json` artifact for CI review.",
+        "guide": "Filter by `CRITICAL`, `HIGH`, `MEDIUM`, or `LOW`, then click **Export JSON** to download a deterministic `t142-receipt.json` artifact for CI review.",
+        "result": "Offline audit receipt saved locally with full trace input and case gate."
+      }
+    ],
+    "guideControls": [
+      {
+        "name": "Scenario Presets (`#preset-bar`)",
+        "desc": "Load seeded fault scenarios or clean Ready baselines in one click."
+      },
+      {
+        "name": "Run Analysis (`#run` / `Ctrl+Enter`)",
+        "desc": "Executes the deterministic engine locally and renders the bespoke diagnostic panel."
+      },
+      {
+        "name": "Severity Filters (`.sev-filter-bar`)",
+        "desc": "Filter findings by ALL, CRITICAL, HIGH, MEDIUM, or LOW."
+      },
+      {
+        "name": "Export JSON Receipt (`[data-export-json]`)",
+        "desc": "Downloads a deterministic offline JSON audit receipt."
+      }
+    ],
+    "guideProTips": [
+      "Click any waterfall row or table row to cross-highlight the corresponding locator rewrite and isolate its findings.",
+      "Switch to the **Hydrated ARIA getByRole Trace (Ready)** preset to see what a passing zero-flake trace looks like.",
+      "Run `const Tool = require(\"./logic.js\"); Tool.run(traceJson);` directly inside Node CI pipelines with zero npm dependencies."
+    ],
+    "silentDemo": true,
+    "videoDuration": "12s",
+    "guideSpecs": "T142 · Port 5241 · 100% Client-Side CSP · JSON Trace Forensics · MIT"
+  },
+  {
+    "id": "a11ytreediff",
+    "icon": "♿",
+    "name": "A11y Tree Diff",
+    "tagline": "Catch stripped accessible names, role demotions & keyboard lockouts before deploy",
+    "detail": "Diffs WAI-ARIA control trees between builds to catch stripped accessible names, button->generic role demotions, lost aria-expanded states, and tabIndex=-1 keyboard lockouts. Free, MIT open source, 100% in-browser with zero uploads.",
+    "category": "dev",
+    "keywords": "accessibility a11y wcag aria screen-reader keyboard-navigation qa-tools navigatorslab-tools client-side offline-first zero-dependencies mit-license",
+    "repo": "https://github.com/Kayforkind/NavigatorsLab-A11y-Tree-Diff",
+    "about": "Icon-only refactors and div-button rewrites look identical in pixel screenshots while completely blinding screen readers and keyboard users. Diffs WAI-ARIA control trees between builds to catch stripped accessible names, button->generic role demotions, lost aria-expanded states, and tabIndex=-1 keyboard lockouts. Runs 100% locally in your browser tab under strict CSP with zero server calls and deterministic receipt export.",
+    "features": [
+      "Interactive Name-Loss Blocker",
+      "Role Demotion Detector",
+      "TabIndex Keyboard Lockout Guard",
+      "ARIA State Regression Table"
+    ],
+    "howto": [
+      "Paste Baseline & Candidate ARIA Trees",
+      "Run Semantic Diff & Inspect Screen-Reader Speech",
+      "Toggle Visual Cards vs Compact Matrix & Filter",
+      "Export WCAG Diff Receipt"
+    ],
+    "tech": "Zero-dependency UMD deterministic engine (logic.js) + custom interactive visualization (WCAG-AAA Editorial Accessibility Blueprint (Warm Archival Paper & Cobalt)). Cleanroom headless Chromium E2E verified (97/100).",
+    "goodFor": "Frontend, backend, QA, and DevOps engineers shipping production web apps and APIs.",
+    "catLabel": "Dev & QA",
+    "engine": "WAI-ARIA Semantic Accessibility Tree Differ",
+    "verified": "Headless Chromium E2E verified (97/100) · zero network calls · MIT open source",
+    "page": "https://navigatorslab.com/tools/a11ytreediff.html",
+    "pretty": "A11y-Tree-Diff",
+    "exampleInput": "baseline-a11y.txt vs candidate-a11y.txt (3 controls)",
+    "exampleInputDetail": "Icon refactor changes `#pay-cta` from `button \"Complete $49 Payment\" [tab=0]` to `generic \"\" [tab=-1]`, strips `#close-modal` label, and drops `aria-expanded` on `#faq-toggle`.",
+    "exampleEngine": "Deterministic WAI-ARIA node matcher diffs roles, accessible names, disclosure states, and keyboard tabIndex across builds against WCAG 4.1.2 & 2.1.1.",
+    "exampleOutput": "Screen-Reader Announcement Diff Cards + WCAG Matrix + JSON Receipt",
+    "exampleOutputDetail": "Case Gate: Blocked · 2 Stripped Labels · 1 Role Demotion (`button -> generic`) · 1 Keyboard Focus Lockout (`tab=-1`).",
+    "sampleOutputCode": "GATE: BLOCKED | #pay-cta: \"Complete $49 Payment, button\" [tab=0] -> SILENT generic [tab=-1] (WCAG 4.1.2 / 2.1.1)",
+    "video": "./videos/a11ytreediff.mp4",
+    "poster": "./shots/a11ytreediff.jpg",
+    "guideSteps": [
+      {
+        "title": "Step 1: Paste Baseline & Candidate ARIA Trees",
+        "ui": "Dual-Pane Editor (#field-before & #field-after)",
+        "narration": "Paste pipe-delimited accessibility snapshots (`nodeId|role|name|states|tabIndex`) into the **Baseline** and **Candidate** panes, or load a preset from `#preset-bar`.",
+        "guide": "Paste pipe-delimited accessibility snapshots (`nodeId|role|name|states|tabIndex`) into the **Baseline** and **Candidate** panes, or load a preset from `#preset-bar`.",
+        "result": "Live node counts update in both panes locally with zero external requests."
+      },
+      {
+        "title": "Step 2: Run Semantic Diff & Inspect Screen-Reader Speech",
+        "ui": "Run Button (#run / Ctrl+Enter) & Speech Diff Cards",
+        "narration": "Click **Run A11y Tree Diff**. Each card contrasts what VoiceOver/NVDA announced before (`\"Complete $49 Payment, button\"`) versus after (`SILENT — generic, unlabeled`) alongside keyboard `TAB 0` vs `TAB -1` lockouts.",
+        "guide": "Click **Run A11y Tree Diff**. Each card contrasts what VoiceOver/NVDA announced before (`\"Complete $49 Payment, button\"`) versus after (`SILENT — generic, unlabeled`) alongside keyboard `TAB 0` vs `TAB -1` lockouts.",
+        "result": "Invisible accessibility regressions missed by pixel screenshot diffs stand out immediately."
+      },
+      {
+        "title": "Step 3: Toggle Visual Cards vs Compact Matrix & Filter",
+        "ui": "View Toggle & All / Regressions Filter Pills",
+        "narration": "Switch between **Visual Tree Cards** and **Compact Matrix Table**, filter to **Regressions Only**, or click **Highlight findings** on any control card.",
+        "guide": "Switch between **Visual Tree Cards** and **Compact Matrix Table**, filter to **Regressions Only**, or click **Highlight findings** on any control card.",
+        "result": "Focused WCAG 4.1.2 / 2.1.1 remediation list for your pull request."
+      },
+      {
+        "title": "Step 4: Export WCAG Diff Receipt",
+        "ui": "Export JSON (#result [data-export-json])",
+        "narration": "Click **Export JSON** to save `t134-receipt.json` with full before/after node diffs, metrics, and case gate decision.",
+        "guide": "Click **Export JSON** to save `t134-receipt.json` with full before/after node diffs, metrics, and case gate decision.",
+        "result": "Auditable local accessibility sign-off artifact saved to disk."
+      }
+    ],
+    "guideControls": [
+      {
+        "name": "Scenario Presets (`#preset-bar`)",
+        "desc": "Load seeded fault scenarios or clean Ready baselines in one click."
+      },
+      {
+        "name": "Run Analysis (`#run` / `Ctrl+Enter`)",
+        "desc": "Executes the deterministic engine locally and renders the bespoke diagnostic panel."
+      },
+      {
+        "name": "Severity Filters (`.sev-filter-bar`)",
+        "desc": "Filter findings by ALL, CRITICAL, HIGH, MEDIUM, or LOW."
+      },
+      {
+        "name": "Export JSON Receipt (`[data-export-json]`)",
+        "desc": "Downloads a deterministic offline JSON audit receipt."
+      }
+    ],
+    "guideProTips": [
+      "Designed itself at WCAG-AAA contrast (>15:1 ink on archival paper) with full keyboard skip links and focus-visible rings.",
+      "Pair with Playwright `page.accessibility.snapshot()` exports in CI to block div-button refactors before merge.",
+      "Import `logic.js` directly in Node (`const Tool = require(\"./logic.js\")`) for zero-dependency PR gating."
+    ],
+    "silentDemo": true,
+    "videoDuration": "12s",
+    "guideSpecs": "T134 · Port 5233 · WCAG-AAA 17:1 · WAI-ARIA Semantic Differ · MIT"
+  },
+  {
+    "id": "webhookharness",
+    "icon": "🔐",
+    "name": "Webhook & Idempotency Harness",
+    "tagline": "Block double-billing retries, 300s timestamp skew breaches & stale event overwrites",
+    "detail": "Audits duplicate delivery idempotency locks, signature verification status, 300-second timestamp tolerance windows, and monotonic version ordering. Free, MIT open source, 100% in-browser with zero uploads.",
+    "category": "dev",
+    "keywords": "webhooks idempotency stripe fintech hmac replay-protection security navigatorslab-tools client-side offline-first zero-dependencies mit-license",
+    "repo": "https://github.com/Kayforkind/NavigatorsLab-Webhook-Idempotency",
+    "about": "Event handlers double-bill customers on at-least-once retries, accept stale timestamps past 300s, or overwrite newer entity versions with delayed deliveries. Audits duplicate delivery idempotency locks, signature verification status, 300-second timestamp tolerance windows, and monotonic version ordering. Runs 100% locally in your browser tab under strict CSP with zero server calls and deterministic receipt export.",
+    "features": [
+      "Duplicate Side-Effect Detector",
+      "300s Timestamp Skew Guard",
+      "Signature Gate Check",
+      "Monotonic Version Ordering Audit"
+    ],
+    "howto": [
+      "Load Webhook Delivery Traces (JSON)",
+      "Verify Settlement Ledger & Inspect Swimlanes",
+      "Isolate Faults per Event or Severity",
+      "Export Clearinghouse Audit Receipt"
+    ],
+    "tech": "Zero-dependency UMD deterministic engine (logic.js) + custom interactive visualization (Fintech Clearinghouse & Ledger Console (Vault Forest-Charcoal & Burnished Brass)). Cleanroom headless Chromium E2E verified (96/100).",
+    "goodFor": "Frontend, backend, QA, and DevOps engineers shipping production web apps and APIs.",
+    "catLabel": "Dev & QA",
+    "engine": "Webhook Deduplication, Timestamp Window & Ordering Verifier",
+    "verified": "Headless Chromium E2E verified (96/100) · zero network calls · MIT open source",
+    "page": "https://navigatorslab.com/tools/webhookharness.html",
+    "pretty": "Webhook-Idempotency",
+    "exampleInput": "webhook-delivery-register.json (3 events, 300s gate)",
+    "exampleInputDetail": "`evt_901` (`invoice.paid`) executes 2 side effects across 3 retries; `evt_902` arrives 940s late and overwrites newer state; `evt_903` accepts an invalid signature with HTTP 202.",
+    "exampleEngine": "Deterministic clearinghouse verifier checks idempotency lock integrity, HMAC signature gating, 300s replay tolerance window, and monotonic version guards.",
+    "exampleOutput": "Event Delivery Swimlanes + 300s Skew Gauges + Settlement Receipt",
+    "exampleOutputDetail": "Case Gate: Blocked · 2 Idempotency/Ordering Faults · 2 Signature/Window Faults · 4 Critical/High Exceptions.",
+    "sampleOutputCode": "GATE: BLOCKED | evt_901: 2x DOUBLE FX | evt_902: 940s SKEW BREACH (+640s) + STALE OVERWRITE | evt_903: UNSIGNED 202",
+    "video": "./videos/webhookharness.mp4",
+    "poster": "./shots/webhookharness.jpg",
+    "guideSteps": [
+      {
+        "title": "Step 1: Load Webhook Delivery Traces (JSON)",
+        "ui": "Trace Register Console (#fields) or Local JSON Import",
+        "narration": "Paste or import webhook trace records (`eventId`, `topic`, `deliveryAttempt`, `sideEffectExecutions`, `signatureValid`, `timestampSkewSec`, `acceptedHttpStatus`, `staleVersionApplied`), or pick a scenario in `#preset-bar`.",
+        "guide": "Paste or import webhook trace records (`eventId`, `topic`, `deliveryAttempt`, `sideEffectExecutions`, `signatureValid`, `timestampSkewSec`, `acceptedHttpStatus`, `staleVersionApplied`), or pick a scenario in `#preset-bar`.",
+        "result": "Trace count and tolerance threshold parse locally with zero network egress."
+      },
+      {
+        "title": "Step 2: Verify Settlement Ledger & Inspect Swimlanes",
+        "ui": "Verify Settlement Ledger (#run / Ctrl+Enter)",
+        "narration": "Run the audit and review each event swimlane: delivery attempt chain (`#1 -> #2 -> #3`), `2× DOUBLE FX` alerts, proportional **300s Clock-Skew Tolerance** bars, and `HMAC VALID` / `VERSION GUARD` seals.",
+        "guide": "Run the audit and review each event swimlane: delivery attempt chain (`#1 -> #2 -> #3`), `2× DOUBLE FX` alerts, proportional **300s Clock-Skew Tolerance** bars, and `HMAC VALID` / `VERSION GUARD` seals.",
+        "result": "Double-billing races, replay window breaches, and unsigned 2xx accepts are flagged instantly."
+      },
+      {
+        "title": "Step 3: Isolate Faults per Event or Severity",
+        "ui": "Clickable Swimlanes & Severity Filter Bar",
+        "narration": "Click any event swimlane card or ledger row to filter findings to that specific `eventId`, or filter across `CRITICAL` / `HIGH` / `MEDIUM`.",
+        "guide": "Click any event swimlane card or ledger row to filter findings to that specific `eventId`, or filter across `CRITICAL` / `HIGH` / `MEDIUM`.",
+        "result": "Actionable incident breakdown for payment and webhook handlers."
+      },
+      {
+        "title": "Step 4: Export Clearinghouse Audit Receipt",
+        "ui": "Export JSON (#result [data-export-json])",
+        "narration": "Click **Export JSON** to download `t146-receipt.json` containing the verified settlement matrix and signed local receipt.",
+        "guide": "Click **Export JSON** to download `t146-receipt.json` containing the verified settlement matrix and signed local receipt.",
+        "result": "Offline compliance & engineering review receipt saved locally."
+      }
+    ],
+    "guideControls": [
+      {
+        "name": "Scenario Presets (`#preset-bar`)",
+        "desc": "Load seeded fault scenarios or clean Ready baselines in one click."
+      },
+      {
+        "name": "Run Analysis (`#run` / `Ctrl+Enter`)",
+        "desc": "Executes the deterministic engine locally and renders the bespoke diagnostic panel."
+      },
+      {
+        "name": "Severity Filters (`.sev-filter-bar`)",
+        "desc": "Filter findings by ALL, CRITICAL, HIGH, MEDIUM, or LOW."
+      },
+      {
+        "name": "Export JSON Receipt (`[data-export-json]`)",
+        "desc": "Downloads a deterministic offline JSON audit receipt."
+      }
+    ],
+    "guideProTips": [
+      "Click any event swimlane to isolate its exact findings and click again to return to the full clearinghouse view.",
+      "Adjust `maxSkewSec` in the JSON register (default `300`) to test stricter 60s or 120s payment replay policies.",
+      "Run `node --test test.cjs` or embed `logic.js` in integration test suites before shipping billing webhook handlers."
+    ],
+    "silentDemo": true,
+    "videoDuration": "12s",
+    "guideSpecs": "T146 · Port 5245 · 300s Replay Gate · SHA-256 HMAC & Lock Ledger · MIT"
+  },
+  {
+    "id": "migrationrig",
+    "icon": "🏗️",
+    "name": "Migration Rig",
+    "tagline": "Catch ACCESS EXCLUSIVE write locks, checksum drift & broken DB rollbacks offline",
+    "detail": "Verifies up/down roundtrip row-checksum parity, blocks non-concurrent index locks on large tables, flags irreversible DROP/TRUNCATE steps, and checks FK indexes. Free, MIT open source, 100% in-browser with zero uploads.",
+    "category": "dev",
+    "keywords": "database-migrations postgresql sql zero-downtime devops ddl qa-tools navigatorslab-tools client-side offline-first zero-dependencies mit-license",
+    "repo": "https://github.com/Kayforkind/NavigatorsLab-Migration-Rig",
+    "about": "Migrations tested only forward on empty local DBs trigger ACCESS EXCLUSIVE outages on 10M-row prod tables or corrupt data during emergency rollbacks. Verifies up/down roundtrip row-checksum parity, blocks non-concurrent index locks on large tables, flags irreversible DROP/TRUNCATE steps, and checks FK indexes. Runs 100% locally in your browser tab under strict CSP with zero server calls and deterministic receipt export.",
+    "features": [
+      "Up/Down Checksum Parity Check",
+      "Large-Table Lock Hazard Scanner",
+      "Non-Concurrent Index Blocker",
+      "Destructive DDL Guard"
+    ],
+    "howto": [
+      "Load Database Migration Register (JSON)",
+      "Run Migration Rig & Review Inspection Plates",
+      "Focus Findings by Plate or Severity",
+      "Export Pre-Deploy Migration Receipt"
+    ],
+    "tech": "Zero-dependency UMD deterministic engine (logic.js) + custom interactive visualization (Structural Engineering Blueprint & Hazard Telemetry (Drafting Steel & Safety Orange)). Cleanroom headless Chromium E2E verified (96/100).",
+    "goodFor": "Frontend, backend, QA, and DevOps engineers shipping production web apps and APIs.",
+    "catLabel": "Dev & QA",
+    "engine": "SQL Up/Down Roundtrip Parity & Table-Lock Safety Rig",
+    "verified": "Headless Chromium E2E verified (96/100) · zero network calls · MIT open source",
+    "page": "https://navigatorslab.com/tools/migrationrig.html",
+    "pretty": "Migration-Rig",
+    "exampleInput": "migration-audit-register.json (3 migrations, 100k lock threshold)",
+    "exampleInputDetail": "Non-concurrent `CREATE INDEX` on 2.4M-row `invoices` table; `DROP COLUMN` with rollback checksum drift (`sha256:99b2 != sha256:00ff`); missing `downSql` + unindexed FK.",
+    "exampleEngine": "Deterministic DDL & roundtrip verifier audits lock hazard scale, up/down SHA-256 checksum parity, destructive DDL operations, and unindexed foreign keys.",
+    "exampleOutput": "Log-Scale Lock Blast-Radius Plates + SHA-256 Parity Bridges + Receipt",
+    "exampleOutputDetail": "Case Gate: Blocked · 2 Rollback Breaks · 2 Lock/DDL Hazards · Expand-Contract remediation pills per migration.",
+    "sampleOutputCode": "GATE: BLOCKED | idx_invoices (2.4M rows): WRITE LOCK -> Use CONCURRENTLY | split_names: CHECKSUM DRIFT sha256:99b2 != 00ff",
+    "video": "./videos/migrationrig.mp4",
+    "poster": "./shots/migrationrig.jpg",
+    "guideSteps": [
+      {
+        "title": "Step 1: Load Database Migration Register (JSON)",
+        "ui": "Band 01 Input (#fields) & Register Telemetry",
+        "narration": "Paste or import migration audit records (`migrationId`, `tableRows`, `upSql`, `downSql`, `preChecksum`, `postRollbackChecksum`), or pick a scenario in `#preset-bar`.",
+        "guide": "Paste or import migration audit records (`migrationId`, `tableRows`, `upSql`, `downSql`, `preChecksum`, `postRollbackChecksum`), or pick a scenario in `#preset-bar`.",
+        "result": "Live Register Telemetry displays queued migrations, lock threshold, and peak table scale."
+      },
+      {
+        "title": "Step 2: Run Migration Rig & Review Inspection Plates",
+        "ui": "Run Migration Rig (#run / Ctrl+Enter) & Blast-Radius Plates",
+        "narration": "Inspect each migration plate: log-scale **Table Lock Blast-Radius** bars against the 100K limit, visual **UP ⇄ DOWN SHA-256 Parity Bridges**, and contextual `FIX:` expand-contract hints.",
+        "guide": "Inspect each migration plate: log-scale **Table Lock Blast-Radius** bars against the 100K limit, visual **UP ⇄ DOWN SHA-256 Parity Bridges**, and contextual `FIX:` expand-contract hints.",
+        "result": "Blocking index locks, irreversible drops, and broken rollbacks are caught before production."
+      },
+      {
+        "title": "Step 3: Focus Findings by Plate or Severity",
+        "ui": "Focus Findings Button & Severity Filter Chips",
+        "narration": "Click **Focus Findings** on any plate or filter by `CRITICAL` / `HIGH` / `MEDIUM` to inspect exact DDL failure details.",
+        "guide": "Click **Focus Findings** on any plate or filter by `CRITICAL` / `HIGH` / `MEDIUM` to inspect exact DDL failure details.",
+        "result": "Clear pre-deploy remediation checklist for DBAs and backend engineers."
+      },
+      {
+        "title": "Step 4: Export Pre-Deploy Migration Receipt",
+        "ui": "Export JSON (#result [data-export-json])",
+        "narration": "Click **Export JSON** to download `t148-receipt.json` for your change-management ticket or pull request.",
+        "guide": "Click **Export JSON** to download `t148-receipt.json` for your change-management ticket or pull request.",
+        "result": "Signed deterministic migration safety proof stored locally."
+      }
+    ],
+    "guideControls": [
+      {
+        "name": "Scenario Presets (`#preset-bar`)",
+        "desc": "Load seeded fault scenarios or clean Ready baselines in one click."
+      },
+      {
+        "name": "Run Analysis (`#run` / `Ctrl+Enter`)",
+        "desc": "Executes the deterministic engine locally and renders the bespoke diagnostic panel."
+      },
+      {
+        "name": "Severity Filters (`.sev-filter-bar`)",
+        "desc": "Filter findings by ALL, CRITICAL, HIGH, MEDIUM, or LOW."
+      },
+      {
+        "name": "Export JSON Receipt (`[data-export-json]`)",
+        "desc": "Downloads a deterministic offline JSON audit receipt."
+      }
+    ],
+    "guideProTips": [
+      "Tune `largeTableThreshold` (default `100000`) to match your production table latency SLA.",
+      "Compare the **Zero-Downtime Reversible Migrations (Ready)** preset to see clean `CONCURRENTLY` + verified parity plates.",
+      "Use `logic.js` in pre-merge CI scripts to gate SQL migration folders without connecting to production databases."
+    ],
+    "silentDemo": true,
+    "videoDuration": "12s",
+    "guideSpecs": "T148 · Port 5247 · DDL Lock Scanner & SHA-256 Parity Rig · MIT"
+  },
+  {
+    "id": "contractharness",
+    "icon": "📐",
+    "name": "Contract Harness",
+    "tagline": "Brokerless consumer-vs-provider JSON contract verifier for breaking renames & enums",
+    "detail": "Verifies consumer field/type/enum/status expectations directly against provider contracts locally without a hosted Pact broker. Free, MIT open source, 100% in-browser with zero uploads.",
+    "category": "dev",
+    "keywords": "contract-testing api-testing pact-alternative json-schema microservices qa-tools navigatorslab-tools client-side offline-first zero-dependencies mit-license",
+    "repo": "https://github.com/Kayforkind/NavigatorsLab-Contract-Harness",
+    "about": "Backend response renames, type changes, and enum removals ship green in isolated service repos and crash consumers in production. Verifies consumer field/type/enum/status expectations directly against provider contracts locally without a hosted Pact broker. Runs 100% locally in your browser tab under strict CSP with zero server calls and deterministic receipt export.",
+    "features": [
+      "Brokerless JSON Contract Diff",
+      "Dropped Field & Type Drift Guard",
+      "Enum Narrowing Check",
+      "Compatibility Matrix"
+    ],
+    "howto": [
+      "Paste Consumer & Provider Contracts Side-by-Side",
+      "Run Contract Harness & Inspect the Wire Bridge",
+      "Filter Breaking Paths & Copy PR Comment",
+      "Export Contract Verification Receipt"
+    ],
+    "tech": "Zero-dependency UMD deterministic engine (logic.js) + custom interactive visualization (Swiss International Protocol Spec Studio (Pure Gallery White & Klein Blue)). Cleanroom headless Chromium E2E verified (96/100).",
+    "goodFor": "Frontend, backend, QA, and DevOps engineers shipping production web apps and APIs.",
+    "catLabel": "Dev & QA",
+    "engine": "Brokerless Consumer-Provider Contract Verifier",
+    "verified": "Headless Chromium E2E verified (96/100) · zero network calls · MIT open source",
+    "page": "https://navigatorslab.com/tools/contractharness.html",
+    "pretty": "Contract-Harness",
+    "exampleInput": "consumer-payouts.json vs provider-payouts.json (POST /v1/payouts)",
+    "exampleInputDetail": "Provider changes HTTP `201 -> 200`, adds mandatory `idempotencyKey`, renames `payoutId -> id`, mutates `amountCents` from `number -> string`, and drops enum `failed`.",
+    "exampleEngine": "Brokerless JSON contract engine evaluates HTTP status drift, required request keys, dropped response fields, wire type mutations, and enum narrowing deterministically.",
+    "exampleOutput": "Consumer ⟷ Provider Wire Bridge + Copyable PR Summary + JSON Receipt",
+    "exampleOutputDetail": "Case Gate: Blocked · 5 Breaking Diffs · Unreferenced provider field `Res.id` flagged for rename check.",
+    "sampleOutputCode": "GATE: BLOCKED | POST /v1/payouts | Req.idempotencyKey: BREAKING | Res.payoutId: MISSING | Res.amountCents: number->string",
+    "video": "./videos/contractharness.mp4",
+    "poster": "./shots/contractharness.jpg",
+    "guideSteps": [
+      {
+        "title": "Step 1: Paste Consumer & Provider Contracts Side-by-Side",
+        "ui": "Dual Contract Editor (#field-before & #field-after)",
+        "narration": "Paste your Consumer expectations JSON (`C.01`) on the left and Provider live schema JSON (`P.02`) on the right, or click **Format JSON** / load a scenario preset.",
+        "guide": "Paste your Consumer expectations JSON (`C.01`) on the left and Provider live schema JSON (`P.02`) on the right, or click **Format JSON** / load a scenario preset.",
+        "result": "Both panes show live JSON validity and field counts offline."
+      },
+      {
+        "title": "Step 2: Run Contract Harness & Inspect the Wire Bridge",
+        "ui": "Run Button (#run / Ctrl+Enter) & Consumer ⟷ Provider Bridge",
+        "narration": "Inspect the Endpoint Protocol header (`POST /v1/payouts`), diff-class counters (`Breaking`, `Type Break`, `Enum Narrowed`, `Drift`), and color-coded wire lanes showing exact dropped enum chips and unreferenced rename candidates.",
+        "guide": "Inspect the Endpoint Protocol header (`POST /v1/payouts`), diff-class counters (`Breaking`, `Type Break`, `Enum Narrowed`, `Drift`), and color-coded wire lanes showing exact dropped enum chips and unreferenced rename candidates.",
+        "result": "Every consumer-breaking payload change is isolated without needing a hosted Pact broker."
+      },
+      {
+        "title": "Step 3: Filter Breaking Paths & Copy PR Comment",
+        "ui": "Breaking Only Pill & Copy PR Summary Button",
+        "narration": "Click **Breaking Only** to hide safe additive fields, expand any row for wire diagnostics, or click **Copy PR Summary** for a ready-to-paste Markdown table.",
+        "guide": "Click **Breaking Only** to hide safe additive fields, expand any row for wire diagnostics, or click **Copy PR Summary** for a ready-to-paste Markdown table.",
+        "result": "Clean pull-request review comment ready in one click."
+      },
+      {
+        "title": "Step 4: Export Contract Verification Receipt",
+        "ui": "Export JSON (#result [data-export-json])",
+        "narration": "Click **Export JSON** to download `t131-receipt.json` documenting every checked path and compatibility gate.",
+        "guide": "Click **Export JSON** to download `t131-receipt.json` documenting every checked path and compatibility gate.",
+        "result": "Brokerless local contract proof saved for release audit."
+      }
+    ],
+    "guideControls": [
+      {
+        "name": "Scenario Presets (`#preset-bar`)",
+        "desc": "Load seeded fault scenarios or clean Ready baselines in one click."
+      },
+      {
+        "name": "Run Analysis (`#run` / `Ctrl+Enter`)",
+        "desc": "Executes the deterministic engine locally and renders the bespoke diagnostic panel."
+      },
+      {
+        "name": "Severity Filters (`.sev-filter-bar`)",
+        "desc": "Filter findings by ALL, CRITICAL, HIGH, MEDIUM, or LOW."
+      },
+      {
+        "name": "Export JSON Receipt (`[data-export-json]`)",
+        "desc": "Downloads a deterministic offline JSON audit receipt."
+      }
+    ],
+    "guideProTips": [
+      "Click any wire-bridge row to expand inline diagnosis details explaining why the wire mutation breaks consumers.",
+      "Check the **Unreferenced Provider Field(s)** strip right beneath the bridge to immediately spot silent field renames (e.g. `payoutId` → `id`).",
+      "Require `./logic.js` in monorepo or multi-repo CI jobs for sub-10ms contract verification with zero SaaS tokens."
+    ],
+    "silentDemo": true,
+    "videoDuration": "12s",
+    "guideSpecs": "T131 · Port 5230 · Brokerless Consumer/Provider JSON Verifier · MIT"
+  },
+  {
+    "id": "flakeradar",
+    "icon": "📡",
+    "name": "Flake Radar",
+    "tagline": "Expose retry-masked CI flakes, compute transition entropy & enforce quarantine SLAs",
+    "detail": "Computes pass/fail transition entropy, flags retry-masked passes, classifies root causes and enforces quarantine SLAs. Free, MIT open source, 100% in-browser with zero uploads.",
+    "category": "dev",
+    "keywords": "flaky-tests ci-cd junit test-telemetry qa-tools devops observability navigatorslab-tools client-side offline-first zero-dependencies mit-license",
+    "repo": "https://github.com/Kayforkind/NavigatorsLab-Flake-Radar",
+    "about": "Flaky tests are blindly retried in CI until green, masking real race conditions and burning shard minutes. Computes pass/fail transition entropy, flags retry-masked passes, classifies root causes and enforces quarantine SLAs. Runs 100% locally in your browser tab under strict CSP with zero server calls and deterministic receipt export.",
+    "features": [
+      "JUnit XML Importer",
+      "Pass/Fail Spark Bars",
+      "Transition Entropy Math",
+      "Quarantine SLA Gate",
+      "Markdown Quarantine Plan"
+    ],
+    "howto": [
+      "Import JUnit XML or Load CI History JSON",
+      "Scan the SVG Polar Radar & Retry Compute Burn",
+      "Explore the Interactive P/F/R Oscillation Heatmap",
+      "Copy Markdown Quarantine Plan & Export Receipt"
+    ],
+    "tech": "Zero-dependency UMD deterministic engine (logic.js) + custom interactive visualization (CI Mission Control & Telemetry Radar (Orbital Navy & Electric Lime)). Cleanroom headless Chromium E2E verified (96/100).",
+    "goodFor": "Frontend, backend, QA, and DevOps engineers shipping production web apps and APIs.",
+    "catLabel": "Dev & QA",
+    "engine": "Flake & Retry Telemetry Audit",
+    "verified": "Headless Chromium E2E verified (96/100) · zero network calls · MIT open source",
+    "page": "https://navigatorslab.com/tools/flakeradar.html",
+    "pretty": "Flake-Radar",
+    "exampleInput": "ci-run-history.json or junit-report.xml (4 specs, 14d SLA)",
+    "exampleInputDetail": "`stripe retry` oscillates `PFRPFPFRPF` (78% flip, 9 retries, 58s burn, unquarantined); `rotates token` fails deterministically (`PPPPPPPPFF`); `utc cutoff` breaches 14d quarantine SLA (36d).",
+    "exampleEngine": "Transition-entropy engine computes consecutive P/F/R flip rates, isolates retry-masked passes, classifies root-cause signatures, and builds a Markdown quarantine plan.",
+    "exampleOutput": "SVG Polar Entropy Radar + P/F/R Heatmap + Markdown Quarantine Plan",
+    "exampleOutputDetail": "Case Gate: Blocked · 2 Oscillating Flakes · 1 Retry-Masked Pass · 58s Retry Burn · Ready-to-paste Markdown quarantine plan.",
+    "sampleOutputCode": "GATE: BLOCKED | stripe retry: 78% FLIP (9 retries, 58s burn, async-sleep-race) | utc cutoff: SLA BREACH 36d > 14d",
+    "video": "./videos/flakeradar.mp4",
+    "poster": "./shots/flakeradar.jpg",
+    "guideSteps": [
+      {
+        "title": "Step 1: Import JUnit XML or Load CI History JSON",
+        "ui": "Telemetry Input Deck (#fields) & Import JSON / JUnit XML",
+        "narration": "Upload a local JUnit XML report directly (parsed offline via `Tool.parseExternalFormat`), paste a CI history JSON register, or choose a preset in `#preset-bar`.",
+        "guide": "Upload a local JUnit XML report directly (parsed offline via `Tool.parseExternalFormat`), paste a CI history JSON register, or choose a preset in `#preset-bar`.",
+        "result": "Run histories parse into deterministic P/F/R sequences locally."
+      },
+      {
+        "title": "Step 2: Scan the SVG Polar Radar & Retry Compute Burn",
+        "ui": "Run Flake Radar (#run / Ctrl+Enter) & Mission-Control Telemetry",
+        "narration": "Inspect the SVG Polar Entropy Radar (rim = high oscillation, center = stable), horizontal flip-rate spark bars against the 30% threshold, and the proportional CI retry compute burn bar.",
+        "guide": "Inspect the SVG Polar Entropy Radar (rim = high oscillation, center = stable), horizontal flip-rate spark bars against the 30% threshold, and the proportional CI retry compute burn bar.",
+        "result": "Retry-masked flakes vs real deterministic regressions are separated cleanly."
+      },
+      {
+        "title": "Step 3: Explore the Interactive P/F/R Oscillation Heatmap",
+        "ui": "Run-Sequence Heatmap & Hover Inspector",
+        "narration": "Hover or focus any `P` (pass), `F` (fail), or `R` (retry-masked pass) tile to inspect transition boundaries, root-cause signatures (`async-sleep-race`, `clock-boundary`), and Quarantine SLA breach timers.",
+        "guide": "Hover or focus any `P` (pass), `F` (fail), or `R` (retry-masked pass) tile to inspect transition boundaries, root-cause signatures (`async-sleep-race`, `clock-boundary`), and Quarantine SLA breach timers.",
+        "result": "Clear root-cause triage for every unstable spec."
+      },
+      {
+        "title": "Step 4: Copy Markdown Quarantine Plan & Export Receipt",
+        "ui": "Copy Plan, Download Artifact (.md) & Export JSON",
+        "narration": "Click **Copy Quarantine Plan** or **Download Artifact** for a ready-to-file Markdown issue, and **Export JSON** for `t126-receipt.json`.",
+        "guide": "Click **Copy Quarantine Plan** or **Download Artifact** for a ready-to-file Markdown issue, and **Export JSON** for `t126-receipt.json`.",
+        "result": "Actionable CI stabilization plan exported offline."
+      }
+    ],
+    "guideControls": [
+      {
+        "name": "Scenario Presets (`#preset-bar`)",
+        "desc": "Load seeded fault scenarios or clean Ready baselines in one click."
+      },
+      {
+        "name": "Run Analysis (`#run` / `Ctrl+Enter`)",
+        "desc": "Executes the deterministic engine locally and renders the bespoke diagnostic panel."
+      },
+      {
+        "name": "Severity Filters (`.sev-filter-bar`)",
+        "desc": "Filter findings by ALL, CRITICAL, HIGH, MEDIUM, or LOW."
+      },
+      {
+        "name": "Export JSON Receipt (`[data-export-json]`)",
+        "desc": "Downloads a deterministic offline JSON audit receipt."
+      }
+    ],
+    "guideProTips": [
+      "Supports direct local **JUnit XML** file imports—drop CI artifacts straight from GitHub Actions, Buildkite, or CircleCI.",
+      "Click any dot on the SVG Polar Radar or any spark bar to focus that spec and inspect its exact retry burn.",
+      "Distinguishes true deterministic regressions (`PPPPPPPPFF`, 11% flip) from oscillating flakes (`PFRPFPFRPF`, 78% flip) so real bugs never get hidden in quarantine."
+    ],
+    "silentDemo": true,
+    "videoDuration": "12s",
+    "guideSpecs": "T126 · Port 5225 · Transition Entropy & JUnit XML Quorum · MIT"
   }
 ]

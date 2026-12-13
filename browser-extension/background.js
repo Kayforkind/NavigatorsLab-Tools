@@ -39,9 +39,9 @@ const MENU_ITEMS = [
   },
   {
     id: "nl-all-tools",
-    title: "Open All 24 Offline Browser Tools",
+    title: "Open All 29 NavigatorsLab Tools",
     contexts: ["page"],
-    url: () => "https://navigatorslab.com/tools/",
+    url: () => "https://navigatorslab.com/#catalog",
   },
 ];
 

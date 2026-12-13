@@ -12,9 +12,9 @@ export const PROTOCOL_VERSION = '2025-06-18';
 
 export const AGENT_INFO = {
   name: 'navigatorslab-tools',
-  version: '1.9.0',
+  version: '2.0.0',
   title: 'NavigatorsLab Tools',
-  description: 'Sixteen private, in-browser tools — fifteen file utilities plus Reimagine, the HTML redesign engine. Zero uploads, zero accounts.',
+  description: 'Twenty-two standalone local-RAM browser utilities and Dev & QA sandboxes (plus Reimagine), zero uploads, zero accounts.',
   instructions:
     'Tools run in two modes. (1) compute: this MCP server computes QR payloads, text diffs and text stats locally at the edge — nothing is stored. (2) drive: for file processing (EXIF strip, image shrink, PDF sign/pages, OCR…), open the tool URL with ?url=<same-origin file URL> plus its agent parameters; the page loads the file and applies the parameters automatically. Reimagine redesigns an HTML page from its own content at /reimagine/ — paste HTML in the browser, or run its CLI locally (npx reimagine-it). All tool URLs are on this same origin. The suite never uploads, retains, or logs any file.',
 };
@@ -205,7 +205,7 @@ export function callTool(name: string, args: Record<string, unknown>): { content
           suite: 'NavigatorsLab Tools', version: AGENT_INFO.version, license: 'MIT',
           privacy: 'every tool processes files on the user device; nothing is uploaded or retained',
           agent_docs: 'https://navigatorslab.com/tools/agents.html',
-          tools_url: 'https://navigatorslab.com/tools/',
+          tools_url: 'https://navigatorslab.com/#catalog',
           tools: CATALOG,
         };
         break;
@@ -329,6 +329,12 @@ const CATALOG = [
   { id: 'bookguide', name: 'Book Guide MCP', url: 'https://github.com/Kayforkind/book-guide-mcp', agent_params: '— (MCP stdio server)', files: 'books', what: 'agent-callable books: cite with locators, run playbooks, Socratic & Avicenna tutors; local-first, no API keys', repo: 'https://github.com/Kayforkind/book-guide-mcp' },
   { id: 'datainsights', name: 'Data Insights', url: 'https://github.com/Kayforkind/data-insights', agent_params: '— (npm run dev)', files: '—', what: 'founder intelligence — daily 5W1H report, weekly synthesis, headline river, JSON APIs for agents', repo: 'https://github.com/Kayforkind/data-insights' },
   { id: 'ironaxe', name: 'Iron Axe: Legacy', url: 'https://github.com/Kayforkind/iron-axe-legacy', agent_params: '— (Godot 4)', files: '—', what: 'original side-scrolling beat \'em up in Godot 4 — original characters, story and assets', repo: 'https://github.com/Kayforkind/iron-axe-legacy' },
+  { id: 'playwrighttrace', name: 'Playwright Trace Forensics', url: 'https://navigatorslab.com/tools/playwrighttrace.html', agent_params: '— (UI-driven JSON trace)', files: 'json', what: 'pinpoint pre-hydration dead clicks, brittle selectors & 5xx trace waterfalls locally', repo: 'https://github.com/Kayforkind/NavigatorsLab-Playwright-Trace-Forensics' },
+  { id: 'a11ytreediff', name: 'A11y Tree Diff', url: 'https://navigatorslab.com/tools/a11ytreediff.html', agent_params: '— (UI-driven ARIA diff)', files: 'txt', what: 'catch stripped accessible names, role demotions & keyboard lockouts before deploy', repo: 'https://github.com/Kayforkind/NavigatorsLab-A11y-Tree-Diff' },
+  { id: 'webhookharness', name: 'Webhook & Idempotency Harness', url: 'https://navigatorslab.com/tools/webhookharness.html', agent_params: '— (UI-driven JSON trace)', files: 'json', what: 'block double-billing retries, 300s timestamp skew breaches & stale event overwrites', repo: 'https://github.com/Kayforkind/NavigatorsLab-Webhook-Idempotency' },
+  { id: 'migrationrig', name: 'Migration Rig', url: 'https://navigatorslab.com/tools/migrationrig.html', agent_params: '— (UI-driven JSON register)', files: 'json', what: 'catch ACCESS EXCLUSIVE write locks, checksum drift & broken DB rollbacks offline', repo: 'https://github.com/Kayforkind/NavigatorsLab-Migration-Rig' },
+  { id: 'contractharness', name: 'Contract Harness', url: 'https://navigatorslab.com/tools/contractharness.html', agent_params: '— (UI-driven JSON diff)', files: 'json', what: 'brokerless consumer-vs-provider JSON contract verifier for breaking renames & enums', repo: 'https://github.com/Kayforkind/NavigatorsLab-Contract-Harness' },
+  { id: 'flakeradar', name: 'Flake Radar', url: 'https://navigatorslab.com/tools/flakeradar.html', agent_params: '— (UI-driven JSON or JUnit XML)', files: 'json, xml', what: 'expose retry-masked CI flakes, compute transition entropy & enforce quarantine SLAs', repo: 'https://github.com/Kayforkind/NavigatorsLab-Flake-Radar' },
 ];
 
 /* Pretty URL aliases for the site root: /QR-Studio, /qr, /Photo-Privacy-Kit…
@@ -357,6 +363,12 @@ const TOOL_ALIASES: Record<string, string> = {
   'text-diff': 'textdiff', 'text diff': 'textdiff',
   'text-stats': 'textstats', 'text stats': 'textstats',
   'password-breach-checker': 'breachcheck', 'password breach checker': 'breachcheck',
+  'playwright trace forensics': 'playwrighttrace', 'playwright-trace-forensics': 'playwrighttrace',
+  'a11y tree diff': 'a11ytreediff', 'a11y-tree-diff': 'a11ytreediff',
+  'webhook idempotency': 'webhookharness', 'webhook-idempotency': 'webhookharness', 'webhook and idempotency harness': 'webhookharness',
+  'migration rig': 'migrationrig', 'migration-rig': 'migrationrig',
+  'contract harness': 'contractharness', 'contract-harness': 'contractharness',
+  'flake radar': 'flakeradar', 'flake-radar': 'flakeradar',
 };
 
 export function resolveToolAlias(raw: string): string | null {

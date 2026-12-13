@@ -8,7 +8,7 @@
 
 [![CI](https://github.com/Kayforkind/NavigatorsLab-Tools/actions/workflows/ci.yml/badge.svg)](https://github.com/Kayforkind/NavigatorsLab-Tools/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-3fb27f.svg)](LICENSE)
-[![Live site](https://img.shields.io/badge/live-navigatorslab.com%2Ftools-4f8dd9.svg)](https://navigatorslab.com/tools/)
+[![Live site](https://img.shields.io/badge/live-navigatorslab.com-4f8dd9.svg)](https://navigatorslab.com/#catalog)
 ![No uploads](https://img.shields.io/badge/uploads-none-red.svg)
 ![Offline ready](https://img.shields.io/badge/offline-ready-8a6fd1.svg)
 
@@ -26,10 +26,10 @@
   </a>
   <br>
   <b>▶ <a href="https://navigatorslab.com/tools/videos/notebooklm-overview.mp4">Watch the Dual-Host NotebookLM Video Overview (MP4, 16:9)</a></b> ·
-  <b>🧭 <a href="https://navigatorslab.com/tools/#library">Browse the Interactive Scrolltide 24-Tool Video Library</a></b>
+  <b>🧭 <a href="https://navigatorslab.com/#catalog">Browse the Unified 29-Tool NavigatorsLab Catalog</a></b>
 </p>
 
-### ⚡ All 24 Projects — Concrete Input → Output Examples & Demo Videos
+### ⚡ All 29 Projects — Concrete Input → Output Examples & Demo Videos
 
 | Project | Concrete Input → Output Transformation | Sample Output & E2E Proof | 16:9 Media |
 |---|---|---|---|
@@ -57,17 +57,23 @@
 | 📚 **[`Book Guide MCP`](https://github.com/Kayforkind/book-guide-mcp)** | **IN:** Your Local Technical Library (EPUB / PDF / Markdown)<br>**OUT:** Grounded Agent Citations & Executable Playbooks | `mcp: book-guide -> cite_locator('Designing Data-Intensive Apps', ch=5) + run_playbook() [OK]` | [▶ Video](https://navigatorslab.com/tools/videos/bookguide.mp4) · [Poster](https://navigatorslab.com/tools/shots/bookguide.jpg) |
 | 📡 **[`Data Insights`](https://github.com/Kayforkind/data-insights)** | **IN:** Public Tech, Startup, Security & Research Feeds<br>**OUT:** Daily 5W1H Brief + Weekly Executive Synthesis + JSON API | `GET /api/briefs/daily -> 5W1H synthesis, top 5 momentum signals, 3 experiments [OK]` | [▶ Video](https://navigatorslab.com/tools/videos/datainsights.mp4) · [Poster](https://navigatorslab.com/tools/shots/datainsights.jpg) |
 | 🪓 **[`Iron Axe: Legacy`](https://github.com/Kayforkind/iron-axe-legacy)** | **IN:** Player Input (Keyboard / Gamepad) in Godot 4.3+<br>**OUT:** 60 FPS Side-Scrolling Arcade Action | `FighterStateMachine -> AttackCombo(3) -> Hitstop(0.06s) + ScreenShake + TeamMagic [OK]` | [▶ Video](https://navigatorslab.com/tools/videos/ironaxe.mp4) · [Poster](https://navigatorslab.com/tools/shots/ironaxe.jpg) |
+| 🔍 **[`Playwright Trace Forensics`](https://navigatorslab.com/tools/playwrighttrace.html)** | **IN:** Playwright Trace ZIP / HAR JSON<br>**OUT:** Dead-Click & 5xx Waterfall Audit | `locator_fragility: 2 \| dead_clicks: 1 pre-hydration \| HTTP 502 waterfall pinpointed [OK]` | [▶ Video](https://navigatorslab.com/tools/videos/playwrighttrace.mp4) · [Poster](https://navigatorslab.com/tools/og-playwrighttrace.png) |
+| ♿ **[`A11y Tree Diff`](https://navigatorslab.com/tools/a11ytreediff.html)** | **IN:** Baseline vs PR WAI-ARIA Snapshot<br>**OUT:** WCAG-AAA Semantic Regression Diff | `role: button -> div DEMOTED \| aria-label: stripped \| tabIndex=-1 lockout flagged [OK]` | [▶ Video](https://navigatorslab.com/tools/videos/a11ytreediff.mp4) · [Poster](https://navigatorslab.com/tools/og-a11ytreediff.png) |
+| 🔐 **[`Webhook & Idempotency Harness`](https://navigatorslab.com/tools/webhookharness.html)** | **IN:** Signed Webhook Event & Retry Stream<br>**OUT:** Idempotency & 300s Replay Verdict | `dup_retry: BLOCKED \| skew: 312s > 300s REJECTED \| stale version: SKIPPED [OK]` | [▶ Video](https://navigatorslab.com/tools/videos/webhookharness.mp4) · [Poster](https://navigatorslab.com/tools/og-webhookharness.png) |
+| 🛡️ **[`Migration Rig`](https://navigatorslab.com/tools/migrationrig.html)** | **IN:** SQL Up/Down Migrations & Schema Sizes<br>**OUT:** Lock Blast-Radius & Checksum Parity | `ACCESS EXCLUSIVE on 18M rows: CRITICAL \| up->down->up SHA-256 parity: EXACT [OK]` | [▶ Video](https://navigatorslab.com/tools/videos/migrationrig.mp4) · [Poster](https://navigatorslab.com/tools/og-migrationrig.png) |
+| 📜 **[`Contract Harness`](https://navigatorslab.com/tools/contractharness.html)** | **IN:** Consumer & Provider JSON Schemas<br>**OUT:** Brokerless Breaking-Change Report | `field: amount_cents -> renamed BREAKING \| enum stripped \| optional nullability [OK]` | [▶ Video](https://navigatorslab.com/tools/videos/contractharness.mp4) · [Poster](https://navigatorslab.com/tools/og-contractharness.png) |
+| 📡 **[`Flake Radar`](https://navigatorslab.com/tools/flakeradar.html)** | **IN:** CI Build Ledger / JUnit XML Reports<br>**OUT:** Transition Entropy & Quarantine SLA | `retry_masked: checkout.spec (entropy 0.89) -> AUTO-QUARANTINED [OK]` | [▶ Video](https://navigatorslab.com/tools/videos/flakeradar.mp4) · [Poster](https://navigatorslab.com/tools/og-flakeradar.png) |
 
 ---
 
 ## 🎬 A streaming-style library, not a list of links
 
-The hub at [navigatorslab.com/tools](https://navigatorslab.com/tools/) browses like the apps you already know:
+The unified catalog at [navigatorslab.com/#catalog](https://navigatorslab.com/#catalog) organizes every tool cleanly by category, each opening on its own dedicated client-side page:
 
 - **Billboard spotlight** — one tool takes the stage each day with its real screenshot, headline features and one-click open
 - **Category rows** — 🔥 Trending now · 🛡️ Privacy first · 📄 Documents & PDF · 💰 Money & work · 🖼️ Images & print · 🎧 Media & text, each a horizontally scrolling shelf of poster cards (16:9 captures of the tools actually mid-task)
 - **Hover previews** — poster cards expand into a mini-billboard with description, chips and direct repo link
-- **A dedicated page per tool** — every tool has an in-depth details page (`?id=…`, also reachable via short `/p/<id>` links): what it does, the full feature list, step-by-step usage, the exact verification that gates it, related tools, and its agent deep links. Every poster and every claim is driven by [`public/tools.json`](public/tools.json) — one source of truth for humans, READMEs and AI agents alike.
+- **A dedicated page per tool** — every standalone utility and Dev & QA sandbox launches directly on its own fast `/tools/<id>.html` page, paired with a full guide at `navigatorslab.com/apps/<slug>/` and telemetry via `POST /tools/api/telemetry`. Every claim and deep link is driven by [`public/tools.json`](public/tools.json) — one source of truth for humans, READMEs and AI agents alike.
 
 ## The toolbox
 

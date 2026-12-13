@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Playwright Trace Forensics — Flight-recorder diagnostics for locator fragility, pre-hydration dead clicks, hardcoded waits, and HTTP 5xx waterfall faults.">
+  <title>T142 · Playwright Trace Forensics</title>
+  <link rel="stylesheet" href="./dev/playwrighttrace/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <a class="brand" href="https://navigatorslab.com/#catalog" aria-label="Back to NavigatorsLab tools catalog">
+          <span class="brand-mark" aria-hidden="true">NL</span>
+          <span class="brand-copy">
+            <strong>NavigatorsLab</strong>
+            <small>Cleanroom Flight Lab</small>
+          </span>
+        </a>
+        <span class="topbar-sep" aria-hidden="true"></span>
+        <div class="id-strip">
+          <span class="id-chip">
+            <span class="beacon-dot" aria-hidden="true"></span>
+            <span>T142</span>
+          </span>
+          <span class="port-chip">PORT 5241</span>
+        </div>
+      </div>
+      <div class="topmeta">
+        <span class="offline-chip" title="Deterministic local browser execution with strict zero-egress CSP">
+          <span class="offline-dot" aria-hidden="true"></span>
+          <span>LOCAL · ZERO EGRESS</span>
+        </span>
+        <div class="score-badge" aria-label="Audited telemetry rating 97 out of 100">
+          <span class="score-label">AUDITED</span>
+          <strong class="score-value">97</strong>
+          <small class="score-max">/100</small>
+        </div>
+        <a class="all-link" href="https://navigatorslab.com/#catalog">All Tools <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <header class="hero">
+      <div class="hero-main">
+        <div class="hero-emblem" aria-hidden="true">
+          <svg class="radar-svg" viewBox="0 0 72 72" width="72" height="72" focusable="false">
+            <defs>
+              <linearGradient id="t142-sweep" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.34"/>
+                <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="68" height="68" rx="10" fill="#08111b" stroke="#1e354d" stroke-width="1.2"/>
+            <circle cx="36" cy="36" r="24" fill="none" stroke="#183047" stroke-width="1" stroke-dasharray="3 3"/>
+            <circle cx="36" cy="36" r="14" fill="none" stroke="#1c3852" stroke-width="1"/>
+            <line x1="10" y1="36" x2="62" y2="36" stroke="#162c42" stroke-width="1"/>
+            <line x1="36" y1="10" x2="36" y2="62" stroke="#162c42" stroke-width="1"/>
+            <path d="M36 36 L58 24 A24 24 0 0 0 36 12 Z" fill="url(#t142-sweep)"/>
+            <polyline points="10,41 20,41 25,27 31,48 38,20 44,44 50,34 62,34" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="38" cy="20" r="3.4" fill="#fb7185"/>
+            <circle cx="38" cy="20" r="6.5" fill="none" stroke="#fb7185" stroke-opacity="0.45" stroke-width="1.2"/>
+            <circle cx="50" cy="34" r="2.8" fill="#34d399"/>
+          </svg>
+        </div>
+        <div class="hero-copy">
+          <p class="kicker">Testing &amp; QA <span aria-hidden="true">/</span> Forensic Flight-Recorder Lab <span aria-hidden="true">/</span> T142</p>
+          <h1>Playwright Trace Forensics</h1>
+          <p class="lede">Deterministic E2E step telemetry: pinpoint 12ms pre-hydration dead clicks, score DOM-coupled CSS/XPath fragility, expose hardcoded sleeps, and correlate HTTP 5xx faults without manual frame scrubbing.</p>
+          <div class="capability-bar" aria-label="Diagnostic capabilities">
+            <span class="cap-chip"><span class="cap-dot cap-amber" aria-hidden="true"></span>Locator Fragility Scorer</span>
+            <span class="cap-chip"><span class="cap-dot cap-coral" aria-hidden="true"></span>Pre-Hydration Dead-Click Detector</span>
+            <span class="cap-chip"><span class="cap-dot cap-cyan" aria-hidden="true"></span>API Waterfall 5xx Correlator</span>
+            <span class="cap-chip"><span class="cap-dot cap-emerald" aria-hidden="true"></span>Role-Based Locator Rewriter</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="hero-brief" aria-label="Diagnostic flight profile">
+        <div class="brief-item">
+          <span class="brief-label">Failure Mode Caught</span>
+          <p>Clicks fire before React hydration binds listeners or depend on <code>.css-89af2 &gt; button:nth-child(2)</code> selectors that break on routine style edits.</p>
+        </div>
+        <div class="brief-item">
+          <span class="brief-label">Why Frame Scrubbers Miss It</span>
+          <p>Trace viewers force manual filmstrip inspection instead of deterministically isolating hydration races, fragile selectors, and 5xx latency spikes.</p>
+        </div>
+      </aside>
+    </header>
+
+    <section class="input-deck" aria-labelledby="workbench-title">
+      <div class="deck-head">
+        <div class="deck-title-group">
+          <p class="eyebrow">Flight-Recorder Capture Deck</p>
+          <h2 id="workbench-title">Playwright / Cypress Step Trace Steps (JSON)</h2>
+        </div>
+        <div class="actions">
+          <button class="button button-quiet" id="load-sample" type="button">Load sample ↺</button>
+          <button class="button button-quiet" id="clear" type="button">Clear</button>
+        </div>
+      </div>
+
+      <div class="preset-bar" id="preset-bar" aria-label="Scenario presets and local file import"></div>
+
+      <div class="deck-body">
+        <div class="editor-col">
+          <div id="fields" class="fields"></div>
+        </div>
+        <aside class="control-col" aria-label="Execution controls and diagnostic protocol">
+          <div class="run-panel">
+            <button class="button button-run" id="run" type="button">
+              <span>Run Trace Forensics</span>
+              <span class="run-arrow" aria-hidden="true">→</span>
+            </button>
+            <p class="run-note"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> · deterministic local engine · zero network calls</p>
+            <div class="status" id="status" role="status" aria-live="polite">Initializing flight-recorder trace...</div>
+          </div>
+
+          <div class="protocol-box">
+            <p class="eyebrow">4-Stage Forensic Check</p>
+            <ol class="protocol-steps">
+              <li>Parse step timeline (<code>action</code>, <code>selector</code>, <code>hydrated</code>, <code>durationMs</code>, <code>httpStatus</code>, <code>consoleErrors</code>).</li>
+              <li>Score locator fragility and synthesize semantic <code>getByRole</code> replacements.</li>
+              <li>Flag pre-hydration dead clicks (<code>hydrated === false</code> on interactive steps).</li>
+              <li>Correlate hardcoded <code>waitForTimeout</code> sleeps with HTTP 5xx and JS faults.</li>
+            </ol>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="result-stage" id="result" aria-label="Forensic flight-recorder output stage">
+      <div class="empty-result">
+        <span class="empty-mark" aria-hidden="true">◎</span>
+        <h2>Flight recorder armed.</h2>
+        <p>Select a scenario preset, drop a local JSON trace, or run the seeded sample.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>T142 · Playwright Trace Forensics (v3.0)</span>
+      <span>100% Local &amp; Offline · Zero Dependencies · Strict CSP</span>
+      <a href="https://navigatorslab.com/#catalog">NavigatorsLab Catalog →</a>
+    </div>
+  </footer>
+
+  <script src="./dev/playwrighttrace/logic.js"></script>
+  <script src="./dev/playwrighttrace/app.js"></script>
+</body>
+</html>
