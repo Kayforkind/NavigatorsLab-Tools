@@ -6,8 +6,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port 5177 --strictPort",
-    "build": "vite build && npm run build:seo",
+    "build": "vite build && npm run build:seo && npm run build:ext",
     "build:seo": "node scripts/build-seo-pages.mjs",
+    "build:ext": "node scripts/build-extension.mjs",
     "deploy:stage": "node scripts/stage-deploy.cjs",
     "preview": "vite preview --port 5177 --strictPort",
     "test": "vitest run",

@@ -347,6 +347,9 @@ export default {
     }
     if (assetPath.startsWith('/tools/seo/')) {
       headers.set('cache-control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
+    } else if (assetPath.startsWith('/tools/downloads/') && assetPath.endsWith('.zip')) {
+      headers.set('cache-control', 'public, max-age=3600');
+      headers.set('content-type', 'application/zip');
     } else if (assetPath.endsWith('.html')) {
       headers.set('cache-control', 'public, max-age=0, must-revalidate');
     }
